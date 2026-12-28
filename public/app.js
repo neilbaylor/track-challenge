@@ -525,7 +525,7 @@
         lastPhase = ph;
         label.textContent = ph === 'upcoming' ? 'Challenge starts in' : ph === 'live' ? 'Challenge ends in' : 'Challenge complete';
         pill.replaceChildren(...(ph === 'live' ? [h('span', { class: 'live-dot' }), 'Live'] : [ph === 'upcoming' ? 'Get ready' : 'Final']));
-        dateSub.textContent = (ph === 'upcoming' ? `Starts ${dayFmt(start)} · ${timeFmt(start)}` : ph === 'live' ? `Ends ${dayFmt(end)} · ${timeFmt(end)}` : `Ended ${dayFmt(end)}`) + ` · ${cfg.venue} track`;
+        dateSub.textContent = (ph === 'upcoming' ? `Starts ${dayFmt(start)}` : ph === 'live' ? `Ends ${dayFmt(end)}` : `Ended ${dayFmt(end)}`) + ` · ${cfg.venue}`;
         digits.hidden = ph === 'ended';
         winner.hidden = ph !== 'ended';
         if (ph === 'ended') {
