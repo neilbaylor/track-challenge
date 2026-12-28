@@ -43,7 +43,7 @@ const publicUser = (u) => u && ({
 app.get('/api/config', (req, res) => {
   res.json({
     googleClientId: config.googleClientId,
-    devLogin: config.devLogin,
+    nameLogin: config.nameLogin,
     vapidPublicKey: push.enabled ? config.vapidPublicKey : null,
     startAt: challenge.startInstant.toISOString(),
     endAt: challenge.endInstant.toISOString(),
@@ -67,14 +67,18 @@ app.post('/api/auth/google', rateLimit(20, 60e3), wrap(async (req, res) => {
   res.json({ user: publicUser(user) });
 }));
 
-if (config.devLogin) {
-  // Local testing only: sign in with just a name.
-  app.post('/api/auth/dev', wrap(async (req, res) => {
-    const name = String(req.body.name || 'Test Walker').slice(0, 60);
-    const [given, ...rest] = name.split(' ');
-    const user = await auth.upsertUser({ sub: `dev:${name.toLowerCase()}`, email: null, name, given, family: rest.join(' '), picture: null });
+if (config.nameLogin) {
+  // Sign in with just a name. The same name (ignoring capitals and extra spaces) is the same account.
+  app.post('/api/auth/name', rateLimit(20, 60e3), wrap(async (req, res) => {
+    const n = auth.normalizeName(req.body.name);
+    if (!n) return res.status(400).json({ error: 'Please type your name.' });
+    // Case-insensitive: the account key is the lowercased, single-spaced name.
+    const sub = `name:${n.key}`;
+    const { rows: found } = await q('SELECT * FROM users WHERE google_sub = $1', [sub]);
+    let user = found[0];
+    if (!user) user = await auth.upsertUser({ sub, email: null, name: n.full, given: n.given, family: n.family, picture: null });
     auth.setSession(req, res, user.id);
-    res.json({ user: publicUser(user) });
+    res.json({ user: publicUser(user), existing: Boolean(found[0]) });
   }));
 }
 
@@ -203,6 +207,79 @@ app.post('/api/push/test', auth.requireUser, rateLimit(5, 60e3), wrap(async (req
   const msg = push.dailyMessage(positionOf(standings, req.user.id), false);
   const sent = await push.sendToUser(req.user.id, { ...msg, url: '/#/home', tag: 'test' });
   res.json({ sent });
+}));
+
+// ---------- admin ----------
+// Password-protected with the browser's built-in sign-in box (HTTP Basic auth over HTTPS).
+const crypto = require('crypto');
+const adminFails = new Map();
+const sameText = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(String(a)).digest(), crypto.createHash('sha256').update(String(b)).digest());
+function adminAuth(req, res, next) {
+  if (!config.adminUser || !config.adminPassword) return res.status(404).send('Not found');
+  const ip = req.ip;
+  const fails = (adminFails.get(ip) || []).filter((t) => Date.now() - t < 15 * 60e3);
+  if (fails.length >= 10) return res.status(429).send('Too many attempts. Try again in 15 minutes.');
+  const [scheme, b64] = String(req.headers.authorization || '').split(' ');
+  if (scheme === 'Basic' && b64) {
+    const [u, ...p] = Buffer.from(b64, 'base64').toString().split(':');
+    if (sameText(u, config.adminUser) && sameText(p.join(':'), config.adminPassword)) { adminFails.delete(ip); return next(); }
+    fails.push(Date.now()); adminFails.set(ip, fails);
+  }
+  res.set('WWW-Authenticate', 'Basic realm="Track Challenge admin", charset="UTF-8"');
+  res.status(401).send('Sign-in required.');
+}
+
+const pubDir = require('path').join(__dirname, '..', 'public');
+app.get(['/admin', '/admin/'], adminAuth, (req, res) => { res.set('Cache-Control', 'no-store'); res.sendFile(require('path').join(pubDir, 'admin', 'index.html')); });
+app.use('/api/admin', adminAuth);
+
+app.get('/api/admin/users', wrap(async (req, res) => {
+  const { rows } = await q(`
+    SELECT u.id, u.full_name AS "fullName", u.display_name AS name, u.google_sub AS sub,
+           u.reminders_on AS "remindersOn", u.reminder_hour AS "reminderHour", u.created_at AS "createdAt",
+           COALESCE(SUM(w.meters), 0)::int AS meters, COUNT(w.id)::int AS walks, MAX(w.walk_date) AS "lastWalk",
+           (SELECT COUNT(*) FROM push_subscriptions p WHERE p.user_id = u.id)::int AS devices
+      FROM users u LEFT JOIN walks w ON w.user_id = u.id
+     GROUP BY u.id ORDER BY meters DESC, u.display_name ASC`);
+  res.json({
+    users: rows.map(({ sub, ...r }) => ({ ...r, signIn: sub.startsWith('name:') ? 'name' : sub.startsWith('dev:') ? 'test' : 'google' })),
+    lapMeters: config.lapMeters,
+  });
+}));
+
+app.get('/api/admin/users/:id/walks', wrap(async (req, res) => {
+  const { rows } = await q('SELECT id, walk_date AS date, laps, meters, created_at AS "createdAt" FROM walks WHERE user_id = $1 ORDER BY walk_date DESC, id DESC', [Number(req.params.id)]);
+  res.json({ walks: rows });
+}));
+
+app.patch('/api/admin/users/:id', wrap(async (req, res) => {
+  const id = Number(req.params.id);
+  const n = auth.normalizeName(req.body.fullName);
+  if (!n) return res.status(400).json({ error: 'Type a name with at least 2 letters.' });
+  const { rows: cur } = await q('SELECT * FROM users WHERE id = $1', [id]);
+  if (!cur[0]) return res.status(404).json({ error: 'User not found.' });
+  // Name sign-in accounts move to the new name, so the person signs in with it from now on.
+  const isName = cur[0].google_sub.startsWith('name:');
+  const sub = isName ? `name:${n.key}` : cur[0].google_sub;
+  if (isName) {
+    const { rows: clash } = await q('SELECT id FROM users WHERE google_sub = $1 AND id <> $2', [sub, id]);
+    if (clash.length) return res.status(409).json({ error: 'Someone else already uses that name.' });
+  }
+  const { rows } = await q('UPDATE users SET full_name = $2, display_name = $3, google_sub = $4 WHERE id = $1 RETURNING id',
+    [id, n.full, auth.shortName(n.given, n.family, n.full), sub]);
+  res.json({ ok: true, id: rows[0].id });
+}));
+
+app.delete('/api/admin/users/:id', wrap(async (req, res) => {
+  const { rowCount } = await q('DELETE FROM users WHERE id = $1', [Number(req.params.id)]);
+  if (!rowCount) return res.status(404).json({ error: 'User not found.' });
+  res.json({ ok: true });
+}));
+
+app.delete('/api/admin/walks/:id', wrap(async (req, res) => {
+  const { rowCount } = await q('DELETE FROM walks WHERE id = $1', [Number(req.params.id)]);
+  if (!rowCount) return res.status(404).json({ error: 'Walk not found.' });
+  res.json({ ok: true });
 }));
 
 // ---------- static app ----------

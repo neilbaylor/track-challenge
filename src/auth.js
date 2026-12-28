@@ -5,7 +5,7 @@ const config = require('./config');
 const { q } = require('./db');
 
 const COOKIE = 'tc_session';
-const MAX_AGE_DAYS = 90;
+const MAX_AGE_DAYS = 365;
 const googleClient = new OAuth2Client();
 
 const b64 = (s) => Buffer.from(s).toString('base64url');
@@ -62,6 +62,19 @@ function shortName(given, family, full, email) {
   return (last ? `${first} ${last[0].toUpperCase()}.` : first).slice(0, 40);
 }
 
+/**
+ * Clean up a typed name. `key` is what identifies an account: lowercased, single-spaced,
+ * so "Neil Moore", "neil moore" and "  NEIL   MOORE " are the same person on any browser.
+ */
+function normalizeName(raw) {
+  const clean = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (clean.replace(/[^\p{L}]/gu, '').length < 2) return null;
+  const key = clean.toLowerCase();
+  const full = key.replace(/(^|[\s'-])(\p{L})/gu, (m, sep, ch) => sep + ch.toUpperCase());
+  const [given, ...rest] = full.split(' ');
+  return { key, full, given, family: rest.join(' ') };
+}
+
 async function upsertUser({ sub, email, name, given, family, picture }) {
   const display = shortName(given, family, name, email);
   const { rows } = await q(
@@ -82,4 +95,4 @@ async function verifyGoogleCredential(credential) {
   return { sub: p.sub, email: p.email, name: p.name, given: p.given_name, family: p.family_name, picture: p.picture };
 }
 
-module.exports = { loadUser, requireUser, setSession, clearSession, upsertUser, verifyGoogleCredential, shortName };
+module.exports = { loadUser, requireUser, setSession, clearSession, upsertUser, verifyGoogleCredential, shortName, normalizeName };

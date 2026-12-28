@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Admin · Track Challenge</title>
+<link rel="icon" href="/icons/favicon-64.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  body { background: var(--bg); }
+  .admin { max-width: 760px; margin: 0 auto; padding: calc(var(--s5) + var(--safe-top)) var(--s5) var(--s8); display: flex; flex-direction: column; gap: var(--s5); }
+  .admin-head { display: flex; align-items: center; gap: var(--s3); }
+  .admin-head h1 { margin: 0; font-family: var(--display); font-size: 32px; font-weight: 800; text-transform: uppercase; line-height: 1; }
+  .admin-head .logo-badge { width: 44px; height: 44px; }
+  .totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+  .search { height: 48px; border-radius: var(--r-ctl); border: 1.5px solid var(--line); background: #fff; padding: 0 var(--s4); font-size: 16px; width: 100%; }
+  .search:focus-visible { outline: none; border-color: var(--ink); }
+  .users { display: flex; flex-direction: column; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+  .u { background: #fff; border: 1px solid var(--line2); border-radius: var(--r-row); padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+  .u-top { display: flex; align-items: flex-start; gap: var(--s3); }
+  .u-rank { font-family: var(--display); font-size: 22px; font-weight: 800; color: var(--muted); width: 28px; text-align: center; flex: none; padding-top: 2px; }
+  .u-name { font-size: 16px; font-weight: 700; }
+  .u-sub { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .u-km { text-align: right; flex: none; }
+  .u-km b { font-family: var(--display); font-size: 24px; font-weight: 700; display: block; line-height: 1; }
+  .u-km span { font-size: 12px; color: var(--muted); }
+  .u-actions { display: flex; gap: var(--s2); flex-wrap: wrap; padding-left: 40px; }
+  .mini { height: 36px; padding: 0 var(--s3); border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 14px; font-weight: 600; }
+  .mini.danger { color: var(--red-dark); border-color: #F1C9C9; }
+  .mini.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .rename { display: flex; gap: var(--s2); padding-left: 40px; }
+  .rename input { flex: 1; min-width: 0; height: 40px; border-radius: 10px; border: 1.5px solid var(--ink); padding: 0 var(--s3); font-size: 15px; }
+  .walks { margin: 0 0 0 40px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .walks li { display: flex; align-items: center; gap: var(--s3); font-size: 14px; padding: 6px 0; border-top: 1px solid var(--line2); }
+  .walks li .grow { color: var(--soft); }
+  .walks .del-walk { height: 32px; width: 32px; border-radius: 16px; border: 0; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+  .walks .del-walk:hover { background: var(--tint); color: var(--red-dark); }
+  .pill { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; background: #EEEAE3; color: var(--soft); }
+</style>
+</head>
+<body>
+<main class="admin">
+  <header class="admin-head">
+    <div class="logo-badge"><img src="/logo-small.png" alt="Variety Village"></div>
+    <div class="grow"><span class="brand-sub">Track Challenge</span><h1>Admin</h1></div>
+    <a class="mini" href="/" style="display:inline-flex;align-items:center">Open app</a>
+  </header>
+  <section class="totals" aria-label="Totals">
+    <div class="stat"><b id="tUsers">–</b><span>people</span></div>
+    <div class="stat"><b id="tWalks">–</b><span>walks</span></div>
+    <div class="stat"><b id="tKm">–</b><span>km total</span></div>
+  </section>
+  <input id="search" class="search" type="search" placeholder="Search names" aria-label="Search names" autocomplete="off">
+  <ol id="users" class="users" aria-live="polite"></ol>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/admin/admin.js" defer></script>
+</body>
+</html>

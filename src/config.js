@@ -21,7 +21,7 @@ const config = {
 
   // The competition, in Toronto local time
   timeZone: env.CHALLENGE_TZ || 'America/Toronto',
-  startAt: env.CHALLENGE_START_AT || '2027-01-01T00:00',
+  startAt: env.CHALLENGE_START_AT || '2027-01-04T00:00',
   endAt: env.CHALLENGE_END_AT || '2027-01-31T23:59',
   lapMeters: Number(env.LAP_METERS || 200),
   venueName: env.VENUE_NAME || 'Variety Village',
@@ -29,9 +29,14 @@ const config = {
   // When the "final results" notification goes out (hour of the day after the end, local time)
   finalResultsHour: Number(env.FINAL_RESULTS_HOUR || 10),
 
-  // Testing switches — leave off in production
+  // Admin page at /admin (both must be set, otherwise /admin is off)
+  adminUser: env.ADMIN_USER || '',
+  adminPassword: env.ADMIN_PASSWORD || '',
+
+  // Testing switch — leave off in production
   allowEarlyLogging: bool(env.ALLOW_EARLY_LOGGING),
-  devLogin: bool(env.DEV_LOGIN),
+  // Sign in by typing your name. On by default whenever Google sign-in isn't set up.
+  nameLogin: !env.GOOGLE_CLIENT_ID || bool(env.NAME_LOGIN) || bool(env.DEV_LOGIN),
 };
 
 if (config.isProd && config.sessionSecret === 'dev-only-secret-change-me') {

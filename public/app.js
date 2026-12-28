@@ -593,15 +593,25 @@
         google.accounts.id.renderButton(btnSlot, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(340, (btnSlot.clientWidth || 320)) });
         google.accounts.id.prompt();
       }).catch(() => { err.textContent = 'Couldn’t load Google sign-in. Check your connection.'; err.hidden = false; });
-    } else if (cfg.devLogin) {
-      const input = h('input', { type: 'text', placeholder: 'Your name (test mode)', 'aria-label': 'Your name', autocomplete: 'name' });
-      btnSlot.append(h('form', { class: 'dev-login', style: 'width:100%', onsubmit: async (e) => {
+    } else if (cfg.nameLogin) {
+      const input = h('input', { id: 'nameInput', type: 'text', placeholder: 'First and last name', autocomplete: 'name', autocapitalize: 'words', enterKeyHint: 'go', maxLength: 40, required: true });
+      const go_ = h('button', { class: 'btn btn-red', type: 'submit' }, 'Continue');
+      btnSlot.append(h('form', { class: 'name-login', onsubmit: async (e) => {
         e.preventDefault();
-        try { afterLogin((await api('/auth/dev', { method: 'POST', body: { name: input.value.trim() || 'Test Walker' } })).user); }
-        catch (ex) { toast(ex.message); }
-      } }, input, h('button', { class: 'btn btn-ink', type: 'submit', style: 'height:48px' }, 'Go')));
+        const name = input.value.trim();
+        if (!name) { input.focus(); return; }
+        go_.disabled = true;
+        go_.replaceChildren(h('span', { class: 'spinner' }));
+        try {
+          const res = await api('/auth/name', { method: 'POST', body: { name } });
+          if (res.existing) toast(`Welcome back, ${res.user.name.split(' ')[0]}`);
+          afterLogin(res.user);
+        } catch (ex) { toast(ex.message); go_.disabled = false; go_.replaceChildren('Continue'); }
+      } },
+        h('label', { for: 'nameInput', class: 'label' }, 'Your name'),
+        h('div', { class: 'name-row' }, input, go_)));
     } else {
-      err.textContent = 'Sign-in isn’t configured yet (GOOGLE_CLIENT_ID is missing).';
+      err.textContent = 'Sign-in isn’t configured yet.';
       err.hidden = false;
     }
 
@@ -611,12 +621,12 @@
           h('div', { class: 'signin-logo' }, h('img', { src: '/logo-square.png', alt: 'Variety Village' })),
           h('h1', null, 'Track', h('br'), 'Challenge'),
           h('span', { class: 'date-pill' }, dateRangeText(cfg, true)),
-          h('p', { style: 'margin:0;font-size:16px;line-height:1.5;color:var(--soft);max-width:300px' }, `Walk or run the ${cfg.venue} track all ${asUTC(cfg.startDate).toLocaleDateString('en-CA', { month: 'long', timeZone: 'UTC' })}. Log your laps and climb the leaderboard.`)),
-        h('div', { class: 'signin-peek' }, trackSvg({ peek: true })),
-        h('div', { style: 'display:flex;flex-direction:column;gap:12px' },
+          h('p', { style: 'margin:0;font-size:15px;line-height:1.5;color:var(--soft);max-width:310px' }, `Walk or run the ${cfg.venue} track all ${asUTC(cfg.startDate).toLocaleDateString('en-CA', { month: 'long', timeZone: 'UTC' })}. Log your laps and climb the leaderboard.`)),
+        h('div', { class: 'signin-track' }, trackSvg()),
+        h('div', { class: 'signin-panel' },
           h('span', { style: 'text-align:center;font-size:14px;font-weight:600' }, when),
           btnSlot, err,
-          h('span', { class: 'muted', style: 'text-align:center;font-size:12px' }, 'Only your first name and last initial appear on the leaderboard.'))));
+          h('span', { class: 'muted', style: 'text-align:center;font-size:12px;white-space:nowrap' }, 'The leaderboard shows first name + last initial.'))));
   }
 
   let googleLoading;
