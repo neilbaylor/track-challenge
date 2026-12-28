@@ -39,6 +39,9 @@ const config = {
   nameLogin: !env.GOOGLE_CLIENT_ID || bool(env.NAME_LOGIN) || bool(env.DEV_LOGIN),
 };
 
+if (!env.DATABASE_URL && (config.isProd || env.RAILWAY_ENVIRONMENT)) {
+  console.error('[config] DATABASE_URL is not set on this service. In Railway: open this app service → Variables → add DATABASE_URL=${{Postgres.DATABASE_URL}} (use your database service\'s exact name).');
+}
 if (config.isProd && config.sessionSecret === 'dev-only-secret-change-me') {
   console.warn('[config] SESSION_SECRET is not set — set it in Railway before going live.');
 }
