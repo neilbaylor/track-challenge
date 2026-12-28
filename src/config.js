@@ -42,6 +42,9 @@ const config = {
 if (!env.DATABASE_URL && (config.isProd || env.RAILWAY_ENVIRONMENT)) {
   console.error('[config] DATABASE_URL is not set on this service. In Railway: open this app service → Variables → add DATABASE_URL=${{Postgres.DATABASE_URL}} (use your database service\'s exact name).');
 }
+if (env.DATABASE_URL && !/^postgres(ql)?:\/\//.test(env.DATABASE_URL.trim())) {
+  console.error('[config] DATABASE_URL is not a postgres:// address. It looks like "' + env.DATABASE_URL.slice(0, 40) + '". The Railway reference did not resolve — check the database service name and type ${{ to pick it from the list.');
+}
 if (config.isProd && config.sessionSecret === 'dev-only-secret-change-me') {
   console.warn('[config] SESSION_SECRET is not set — set it in Railway before going live.');
 }
