@@ -284,6 +284,7 @@ app.delete('/api/admin/walks/:id', wrap(async (req, res) => {
 
 // ---------- static app ----------
 const pub = path.join(__dirname, '..', 'public');
+app.get(['/demo', '/demo/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(pub, 'demo', 'index.html')); });
 app.get('/sw.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(pub, 'sw.js')); });
 app.use(express.static(pub, {
   setHeaders: (res, file) => {
