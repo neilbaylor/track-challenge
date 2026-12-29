@@ -704,7 +704,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
 <div class="demo-sheet" id="demoSheet" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
   <div class="demo-grab"></div>
   <h2 id="demoTitle">Demo controls</h2>
-  <p class="demo-note">Sample walkers and walks, kept in this page only. Reloading starts fresh.</p>
+  <p class="demo-note">Sample people and laps, kept in this page only. Reloading starts fresh.</p>
   <div><span class="label">The challenge is…</span>
     <div class="demo-phase" style="margin-top:8px">
       <button type="button" data-p="upcoming">Not started</button>
@@ -715,7 +715,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
   <div class="demo-actions">
     <button type="button" id="demoNotify">Preview a daily reminder</button>
     <button type="button" id="demoIntro">Replay the intro</button>
-    <button type="button" id="demoReset">Start over as a new walker</button>
+    <button type="button" id="demoReset">Start over as a new person</button>
   </div>
   <button class="btn btn-ink btn-block" type="button" id="demoClose">Done</button>
 </div>
@@ -1057,17 +1057,17 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     const pending = entriesOf(total + pendingMeters) - entriesOf(total);
     const ticket = (n, sub, extra = '') => h('li', { class: `rt${extra}` }, h('span', { class: 'rt-no' }, `#${n}`), h('span', { class: 'rt-sub' }, sub));
     const items = [];
-    for (let i = pending; i >= 1; i--) items.push(ticket(tickets.length + i, 'With this walk', ' pending'));
+    for (let i = pending; i >= 1; i--) items.push(ticket(tickets.length + i, 'With these laps', ' pending'));
     for (let i = tickets.length - 1; i >= 0; i--) items.push(ticket(tickets[i].n, fmtDay(tickets[i].date, { month: 'short', day: 'numeric' })));
     const done = h('button', { class: 'btn btn-ink btn-block', type: 'button' }, 'Done');
     const sheet = h('div', { class: 'ask', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tkTitle' },
       h('div', { class: 'ask-scrim' }),
       h('div', { class: 'ask-card tickets-card' },
         h('h2', { id: 'tkTitle', class: 'ask-title' }, 'Your raffle tickets'),
-        h('p', { class: 'ask-body' }, '1 ticket for every full km you walk.',
+        h('p', { class: 'ask-body' }, '1 ticket for every full km.',
           h('span', { class: 'ask-note' }, `Drawn for a gift card after ${fmtDay(state.config.endDate, { month: 'short', day: 'numeric' })}`)),
         raffleRow(total + pendingMeters),
-        items.length ? h('ol', { class: `rt-grid${items.length > 12 ? ' many' : ''}` }, items) : h('p', { class: 'raffle-line', style: 'padding:18px 0' }, 'Walk your first full km to earn a ticket.'),
+        items.length ? h('ol', { class: `rt-grid${items.length > 12 ? ' many' : ''}` }, items) : h('p', { class: 'raffle-line', style: 'padding:18px 0' }, 'Your first full km earns a ticket.'),
         done));
     const close = () => {
       sheet.classList.remove('show');
@@ -1129,7 +1129,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
   const ROUTES = { signin: renderSignin, reminders: renderReminders, home: renderHome, log: renderLog, saved: renderSaved, me: renderMe, walker: renderWalker };
 
   let pendingDir = null;
-  const confirmLeave = (unsaved) => askSheet({ title: 'Leave without adding?', body: `You haven’t added your ${unsaved} yet.`, main: 'Save walk', alt: 'Discard walk' });
+  const confirmLeave = (unsaved) => askSheet({ title: 'Leave without adding?', body: `You haven’t added your ${unsaved} yet.`, main: 'Save laps', alt: 'Discard laps' });
   // What the leave sheet does: save, discard and go on, or (tapped outside) stay.
   const afterLeave = (choice, onDiscard) => {
     if (choice === 'main' && state.saveWalk) state.saveWalk();
@@ -1182,7 +1182,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     state.route = name;
     state.vt = null;
     const el = ROUTES[name]();
-    document.title = { home: 'Track Challenge', log: 'Log a walk · Track Challenge', saved: 'Saved · Track Challenge', me: 'My walks · Track Challenge', walker: `${(state.walker && state.walker.name) || 'Walker'} · Track Challenge`, reminders: 'Reminders · Track Challenge', signin: 'Track Challenge · Variety Village' }[name];
+    document.title = { home: 'Track Challenge', log: 'Log laps · Track Challenge', saved: 'Saved · Track Challenge', me: 'My laps · Track Challenge', walker: `${(state.walker && state.walker.name) || 'Walker'} · Track Challenge`, reminders: 'Reminders · Track Challenge', signin: 'Track Challenge · Variety Village' }[name];
 
     const settled = () => el.classList.add('in');
     if (!state.introDone || reduceMotion || !$app.firstElementChild) {
@@ -1489,7 +1489,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
         winner.hidden = ph !== 'ended';
         if (ph === 'ended') {
           const top = state.board && state.board.standings[0];
-          winner.textContent = top && top.meters > 0 ? `${top.name} wins with ${km1(top.meters)} km` : 'Thanks for walking!';
+          winner.textContent = top && top.meters > 0 ? `${top.name} wins with ${km1(top.meters)} km` : 'Thanks for taking part!';
         }
       }
       if (ph === 'ended' || !card.isConnected) return;
@@ -1668,16 +1668,16 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     const boardSlot = h('section', { 'aria-label': 'Leaderboard', style: 'display:flex;flex-direction:column;gap:12px' });
     const me = state.user;
 
-    const meBtn = h('a', { href: '#me', class: 'icon-btn', 'aria-label': 'My walks and settings', style: 'padding:0;overflow:hidden', onclick: (e) => { e.preventDefault(); go('#me', 'fwd'); } },
+    const meBtn = h('a', { href: '#me', class: 'icon-btn', 'aria-label': 'My laps and settings', style: 'padding:0;overflow:hidden', onclick: (e) => { e.preventDefault(); go('#me', 'fwd'); } },
       avatar({ name: me.name, picture: me.picture }, 'lg'));
 
     const ended = phaseNow() === 'ended';
     const logBtn = h('a', { href: '#log', class: 'btn btn-red cta', style: 'flex:2', onclick: (e) => { e.preventDefault(); if (canLog()) openLog(); else toast(`Logging opens ${fmtDay(cfg.startDate, { month: 'short', day: 'numeric' })}. See you at the track!`); } },
-      icon(ICONS.plus, 20, 2.6), canLog() ? 'Log a walk' : `Opens ${fmtDay(cfg.startDate, { month: 'short', day: 'numeric' })}`);
+      icon(ICONS.plus, 20, 2.6), canLog() ? 'Log laps' : `Opens ${fmtDay(cfg.startDate, { month: 'short', day: 'numeric' })}`);
     if (!canLog()) logBtn.style.opacity = '.55';
     const bar = h('nav', { class: 'bar', 'aria-label': 'Actions' },
       !ended && logBtn,
-      h('a', { href: '#me', class: 'btn btn-outline', style: 'flex:1', onclick: (e) => { e.preventDefault(); go('#me', 'fwd'); } }, 'My walks'));
+      h('a', { href: '#me', class: 'btn btn-outline', style: 'flex:1', onclick: (e) => { e.preventDefault(); go('#me', 'fwd'); } }, 'My laps'));
 
     let firstFill = true;
     let lastJson = '';
@@ -1714,10 +1714,10 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       state.shownMeters = 0;
       const others = board ? board.walkers : 0;
       const nudge = others > 0
-        ? `${others} ${others === 1 ? 'walker has' : 'walkers have'} already logged ${km1(board.totalMeters)} km. One lap gets you on the board.`
+        ? `${others} ${others === 1 ? 'person has' : 'people have'} already logged ${km1(board.totalMeters)} km. One lap gets you on the board.`
         : 'Nobody’s on the board yet — your first lap puts you in first place.';
       // The whole card opens Log a walk; the bottom bar's button stays the one main action.
-      return h('a', { href: '#log', class: 'card first-walk standing-link', 'aria-label': `Your first lap awaits. ${nudge} Log your first walk`, onclick: (e) => { e.preventDefault(); openLog(); } },
+      return h('a', { href: '#log', class: 'card first-walk standing-link', 'aria-label': `Your first lap awaits. ${nudge} Log your first laps`, onclick: (e) => { e.preventDefault(); openLog(); } },
         h('div', { class: 'first-walk-art', 'aria-hidden': 'true' }, trackSvg({ peek: true })),
         h('div', { class: 'first-walk-body' },
           h('span', { class: 'label' }, 'Your standing'),
@@ -1729,17 +1729,17 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       state.shownMeters = 0;
       return h('section', { class: 'card standing', 'aria-label': 'Your status' },
         h('span', { class: 'label' }, 'You’re in'),
-        h('span', { class: 'standing-big none' }, 'Ready to walk'),
-        h('div', { class: 'chase' }, h('span', { style: 'white-space:pre-line' }, `Walks count from ${fmtDay(state.config.startDate)}.\nThe leaderboard starts then.`)));
+        h('span', { class: 'standing-big none' }, 'Ready to go'),
+        h('div', { class: 'chase' }, h('span', { style: 'white-space:pre-line' }, `Laps count from ${fmtDay(state.config.startDate)}.\nThe leaderboard starts then.`)));
     }
     const from = state.shownMeters != null ? state.shownMeters : 0;
     const kmEl = h('span', null, km1(animate ? from : pos.meters));
     let chase;
-    if (pos.meters === 0) chase = canLog() ? 'Log your first walk to get on the board.' : 'You’re in! Logging opens on day one.';
+    if (pos.meters === 0) chase = canLog() ? 'Log your first laps to get on the board.' : 'You’re in! Logging opens on day one.';
     else if (pos.ahead) chase = `${kmUp(pos.ahead.gapMeters + 1)} km to pass ${pos.ahead.name} for #${pos.ahead.rank}`;
     else chase = 'You’re in first place — keep it up!';
     const laps = Math.round(pos.meters / state.config.lapMeters);
-    const card = h('a', { href: '#me', class: 'card standing standing-link', 'aria-label': `Your standing: #${pos.rank} of ${pos.total}, ${km1(pos.meters)} km. Open My walks`, onclick: (e) => { e.preventDefault(); go('#me', 'fwd'); } },
+    const card = h('a', { href: '#me', class: 'card standing standing-link', 'aria-label': `Your standing: #${pos.rank} of ${pos.total}, ${km1(pos.meters)} km. Open My laps`, onclick: (e) => { e.preventDefault(); go('#me', 'fwd'); } },
       h('span', { class: 'standing-chev', 'aria-hidden': 'true' }, icon(ICONS.chev, 18, 2.4)),
       h('div', { style: 'display:flex;align-items:flex-end;justify-content:space-between;gap:12px' },
         h('div', { style: 'display:flex;flex-direction:column;gap:4px' },
@@ -1747,7 +1747,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
           pos.meters > 0 ? h('span', { class: 'standing-big' }, `#${pos.rank}`, h('small', null, ` of ${pos.total}`)) : h('span', { class: 'standing-big none' }, 'Not ranked yet')),
         h('div', { style: 'display:flex;flex-direction:column;align-items:flex-end' },
           h('span', { class: 'standing-km' }, kmEl, ' km'),
-          h('span', { class: 'muted', style: 'font-size:13px' }, `≈ ${laps} laps · ${pos.walks} ${pos.walks === 1 ? 'walk' : 'walks'}`))),
+          h('span', { class: 'muted', style: 'font-size:13px' }, `≈ ${laps} laps · ${pos.walks} ${pos.walks === 1 ? 'session' : 'sessions'}`))),
       h('div', { class: 'chase' }, chase),
       pos.meters > 0 && raffleRow(pos.meters, () => openTickets()));
     if (animate && from !== pos.meters) afterScreenIn(() => countUp(kmEl, pos.meters / 1000, { from: from / 1000, duration: from ? 1100 : 1000 }));
@@ -1781,7 +1781,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     const isMe = p.me || (state.user && p.id === state.user.id);
     const a = h('a', {
       href: isMe ? '#me' : '#walker', class: props.class, style: props.style,
-      'aria-label': `${isMe ? 'You' : p.name}, rank ${p.rank}, ${km1(p.meters)} km. ${isMe ? 'Open My walks' : 'See their walks'}`,
+      'aria-label': `${isMe ? 'You' : p.name}, rank ${p.rank}, ${km1(p.meters)} km. ${isMe ? 'Open My laps' : 'See their laps'}`,
       onclick: (e) => { e.preventDefault(); openWalker(p); },
     }, ...kids, h('span', { class: 'lb-chev', 'aria-hidden': 'true' }, icon(ICONS.chev, 16, 2.4)));
     return h('li', null, a);
@@ -1838,7 +1838,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       h('div', { class: 'pod-block', style: `height:${height}px;background:${bg};font-size:${place === 1 ? 52 : 40}px;${animate ? '' : 'animation:none'}` }, place)) : h('div');
     const me = b.me;
     const win = document.querySelector('.winner');
-    if (win) win.textContent = p1 && p1.meters > 0 ? `${p1.name} wins with ${km1(p1.meters)} km` : 'Thanks for walking!';
+    if (win) win.textContent = p1 && p1.meters > 0 ? `${p1.name} wins with ${km1(p1.meters)} km` : 'Thanks for taking part!';
     standingSlot.replaceChildren(
       h('div', { class: 'card', style: 'padding:0;overflow:hidden' },
         h('div', { class: 'podium-grid' }, pod(p2, 2, 84, 'var(--ink)'), pod(p1, 1, 118, 'var(--red)'), pod(p3, 3, 62, 'var(--muted)'))),
@@ -1848,7 +1848,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     const items = b.standings.slice(3).map((r, i) => rowLink(r, { class: `lb-row${r.me ? ' me' : ''}`, style: animate ? `--i:${Math.min(i, 14)}` : 'animation:none' },
       h('span', { class: 'lb-rank' }, r.rank), avatar(r), h('div', { class: 'grow lb-name' }, r.name), h('div', { class: 'lb-km' }, h('b', null, km1(r.meters)), h('span', null, 'km'))));
     boardSlot.replaceChildren(
-      h('div', { class: 'board-head' }, h('h2', null, 'Everyone'), h('span', { class: 'muted', style: 'font-size:12px' }, `${b.walkers} walkers · ${km1(b.totalMeters)} km together`)),
+      h('div', { class: 'board-head' }, h('h2', null, 'Everyone'), h('span', { class: 'muted', style: 'font-size:12px' }, `${b.walkers} ${b.walkers === 1 ? 'person' : 'people'} · ${km1(b.totalMeters)} km together`)),
       items.length ? h('ol', { class: 'board' }, items) : null);
   }
 
@@ -2021,7 +2021,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
 
     return h('div', { class: 'screen' },
       h('div', { class: 'body', style: 'gap:14px' },
-        pageHeader('Log a walk', `#${state.logFrom || 'home'}`, canLog() ? chip.el : null, true),
+        pageHeader('Log laps', `#${state.logFrom || 'home'}`, canLog() ? chip.el : null, true),
         closed,
         h('div', { class: 'days' }, todayChip, yChip, pickChip),
         h('div', { class: 'panes' }, lapsPane)),
@@ -2082,7 +2082,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       try {
         await api(`/walks/${r.walk.id}`, { method: 'DELETE' });
         state.lastSave = null; state.board = null; state.me = null;
-        toast('Walk removed.');
+        toast('Laps removed.');
         go('#log', 'back');
       } catch (e) { toast(e.message); undo.disabled = false; }
     });
@@ -2091,7 +2091,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       h('div', { class: 'body' },
         h('div', { class: 'saved-hero' },
           s('svg', { class: 'check', viewBox: '0 0 80 80', 'aria-hidden': 'true' }, s('circle', { cx: 40, cy: 40, r: 38 }), s('path', { d: 'M24 41l10 10 22-22', pathLength: 1 })),
-          h('span', { class: 'label' }, `Walk saved · ${r.dayLabel}`),
+          h('span', { class: 'label' }, `Laps saved · ${r.dayLabel}`),
           h('span', { class: 'saved-km' }, kmEl, ' km'),
           h('span', { style: 'font-size:15px;color:var(--soft)' }, `${howText} · your total is now `, h('strong', { style: 'color:var(--ink)' }, `${km1(r.after.meters)} km`))),
         raffle,
@@ -2125,7 +2125,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       const kmB = h('b', null, '0.0');
       statsSlot.replaceChildren(
         h('div', { class: 'stat' }, kmB, h('span', null, 'km total')),
-        h('div', { class: 'stat' }, h('b', null, d.walks.length), h('span', null, d.walks.length === 1 ? 'walk' : 'walks')),
+        h('div', { class: 'stat' }, h('b', null, d.walks.length), h('span', null, d.walks.length === 1 ? 'session' : 'sessions')),
         h('div', { class: 'stat red' }, h('b', null, d.position.meters > 0 ? `#${d.position.rank}` : '—'), h('span', null, `${phaseNow() === 'ended' ? 'Final · ' : ''}of ${d.position.total}`)));
       afterScreenIn(() => countUp(kmB, d.position.meters / 1000));
 
@@ -2148,7 +2148,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
           h('span', { class: 'muted', style: 'font-size:14px' }, sub)));
       }
 
-      if (!d.walks.length) { listSlot.replaceChildren(h('li', { class: 'empty' }, `${w.name} hasn’t logged a walk yet.`)); return; }
+      if (!d.walks.length) { listSlot.replaceChildren(h('li', { class: 'empty' }, `${w.name} hasn’t logged any laps yet.`)); return; }
       listSlot.replaceChildren(...d.walks.map((wk) => h('li', { class: 'walk', style: 'padding-right:16px' },
         h('div', { class: 'grow', style: 'display:flex;flex-direction:column;gap:2px' },
           h('span', { style: 'font-size:15px;font-weight:600' }, dayLabel(wk.date)),
@@ -2161,7 +2161,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
         pageHeader(w.name, backTo, avatar(w, 'lg')),
         statsSlot,
         compareSlot,
-        h('section', { style: 'display:flex;flex-direction:column;gap:12px' }, h('span', { class: 'label' }, 'Walks'), listSlot)));
+        h('section', { style: 'display:flex;flex-direction:column;gap:12px' }, h('span', { class: 'label' }, 'Laps'), listSlot)));
   }
 
   /* ================= ME ================= */
@@ -2176,7 +2176,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       const kmB = h('b', null, km1(d.position.meters));
       statsSlot.replaceChildren(
         h('div', { class: 'stat' }, kmB, h('span', null, 'km total')),
-        h('div', { class: 'stat' }, h('b', null, d.walks.length), h('span', null, d.walks.length === 1 ? 'walk' : 'walks')),
+        h('div', { class: 'stat' }, h('b', null, d.walks.length), h('span', null, d.walks.length === 1 ? 'session' : 'sessions')),
         h('div', { class: 'stat red' }, h('b', null, d.position.meters > 0 ? `#${d.position.rank}` : '—'), h('span', null, `${phaseNow() === 'ended' ? 'Final · ' : ''}of ${d.position.total}`)));
       if (animate) { kmB.textContent = '0.0'; afterScreenIn(() => countUp(kmB, d.position.meters / 1000)); }
       raffleSlot.replaceChildren(h('button', { class: 'card raffle-card raffle-btn', type: 'button', 'aria-label': `${entriesText(entriesOf(d.position.meters))}. See your raffle tickets`, onclick: () => openTickets() },
@@ -2184,9 +2184,9 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
         h('span', { class: 'muted', style: 'font-size:13px' }, `1 entry for every full km. Drawn after ${fmtDay(state.config.endDate, { month: 'short', day: 'numeric' })}.`)));
     };
     const fillList = (d) => {
-      if (!d.walks.length) { listSlot.replaceChildren(h('li', { class: 'empty' }, 'No walks yet — they’ll show up here.')); return; }
+      if (!d.walks.length) { listSlot.replaceChildren(h('li', { class: 'empty' }, 'No laps yet — they’ll show up here.')); return; }
       listSlot.replaceChildren(...d.walks.map((w, i) => {
-        const del = h('button', { class: 'del', type: 'button', 'aria-label': `Delete walk from ${fmtDay(w.date)}` }, icon(ICONS.trash, 18, 2));
+        const del = h('button', { class: 'del', type: 'button', 'aria-label': `Delete laps from ${fmtDay(w.date)}` }, icon(ICONS.trash, 18, 2));
         let armed = null;
         const li = h('li', { class: 'walk' },
           h('div', { class: 'grow', style: 'display:flex;flex-direction:column;gap:2px' },
@@ -2271,7 +2271,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
 
     return h('div', { class: 'screen' },
       h('div', { class: 'body' },
-        pageHeader('My walks', '#home', avatar({ name: u.name, picture: u.picture }, 'lg')),
+        pageHeader('My laps', '#home', avatar({ name: u.name, picture: u.picture }, 'lg')),
         h('span', { class: 'muted', style: 'margin-top:-8px;font-size:14px;line-height:1.4' }, `Signed in as ${u.fullName || u.name} · shown as ${u.name}`),
         statsSlot,
         raffleSlot,
@@ -2287,7 +2287,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
                  testBtn],
             signOut))),
       canLog() && h('div', { class: 'bar' },
-        h('a', { href: '#log', class: 'btn btn-red btn-block', onclick: (e) => { e.preventDefault(); openLog(); } }, icon(ICONS.plus, 20, 2.6), 'Log a walk')));
+        h('a', { href: '#log', class: 'btn btn-red btn-block', onclick: (e) => { e.preventDefault(); openLog(); } }, icon(ICONS.plus, 20, 2.6), 'Log laps')));
   }
 
   /* ================= intro ================= */

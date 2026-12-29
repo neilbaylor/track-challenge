@@ -91,7 +91,7 @@ async function tick() {
       const pos = positionOf(await getStandings(id), id);
       const body = pos && pos.meters >= 1000
         ? `You finished #${pos.rank} · 🎟 ${entries(pos.meters)} ${entries(pos.meters) === 1 ? 'entry' : 'entries'} in the draw`
-        : pos && pos.meters > 0 ? `You finished #${pos.rank} of ${pos.total}. Thanks for walking!`
+        : pos && pos.meters > 0 ? `You finished #${pos.rank} of ${pos.total}. Thanks for taking part!`
         : `${winner ? winner.name + ' took first.' : ''} Thanks for being part of it!`;
       await sendToUser(id, { title: 'Final results are in', body, url: '/#/home', tag: 'final' });
     }

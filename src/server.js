@@ -125,7 +125,7 @@ app.get('/api/walkers/:id', auth.requireUser, wrap(async (req, res) => {
   const id = Number(req.params.id);
   const standings = await getStandings(req.user.id);
   const pos = positionOf(standings, id);
-  if (!pos) return res.status(404).json({ error: 'Walker not found.' });
+  if (!pos) return res.status(404).json({ error: 'Not found.' });
   const who = standings.find((s) => s.id === id);
   const { rows: walks } = await q(
     'SELECT walk_date AS date, laps, meters FROM walks WHERE user_id = $1 ORDER BY walk_date DESC, id DESC', [id]);
@@ -139,11 +139,11 @@ app.get('/api/walkers/:id', auth.requireUser, wrap(async (req, res) => {
 function validateWalk(body) {
   const today = todayLocal();
   const date = String(body.date || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Pick a day for this walk.' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Pick a day.' };
   const earliest = config.allowEarlyLogging ? addDays(today, -60) : challenge.startDate;
   const latest = today < challenge.endDate ? today : challenge.endDate;
   if (date > today) return { error: 'That day hasn’t happened yet.' };
-  if (date < earliest || date > latest) return { error: `Walks must be between ${challenge.startDate} and ${challenge.endDate}.` };
+  if (date < earliest || date > latest) return { error: `Laps must be logged between ${challenge.startDate} and ${challenge.endDate}.` };
 
   // Walks are logged in laps only.
   const laps = Number(body.laps);
@@ -183,7 +183,7 @@ app.post('/api/walks', auth.requireUser, rateLimit(30, 60e3), wrap(async (req, r
 app.delete('/api/walks/:id', auth.requireUser, wrap(async (req, res) => {
   if (!canEdit()) return res.status(400).json({ error: 'The challenge has ended — results are final.' });
   const { rowCount } = await q('DELETE FROM walks WHERE id = $1 AND user_id = $2', [Number(req.params.id), req.user.id]);
-  if (!rowCount) return res.status(404).json({ error: 'Walk not found.' });
+  if (!rowCount) return res.status(404).json({ error: 'Not found.' });
   res.json({ ok: true });
 }));
 
@@ -274,7 +274,7 @@ app.delete('/api/admin/users/:id', wrap(async (req, res) => {
 
 app.delete('/api/admin/walks/:id', wrap(async (req, res) => {
   const { rowCount } = await q('DELETE FROM walks WHERE id = $1', [Number(req.params.id)]);
-  if (!rowCount) return res.status(404).json({ error: 'Walk not found.' });
+  if (!rowCount) return res.status(404).json({ error: 'Not found.' });
   res.json({ ok: true });
 }));
 

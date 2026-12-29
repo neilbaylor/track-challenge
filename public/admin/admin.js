@@ -53,7 +53,7 @@
   function card(u) {
     const li = h('li', { class: 'u' });
     const reminders = !u.remindersOn ? 'Reminders off' : u.devices ? `Reminders ${hour(u.reminderHour)}` : 'No reminders set up';
-    const walksBtn = h('button', { class: 'mini', type: 'button', onclick: () => toggleWalks(u, li, walksBtn) }, `Walks (${u.walks})`);
+    const walksBtn = h('button', { class: 'mini', type: 'button', onclick: () => toggleWalks(u, li, walksBtn) }, `Laps (${u.walks})`);
     const renameBtn = h('button', { class: 'mini', type: 'button', onclick: () => startRename(u, li) }, 'Rename');
     const delBtn = h('button', { class: 'mini danger', type: 'button', onclick: () => removeUser(u) }, 'Delete');
     li.append(
@@ -62,7 +62,7 @@
         h('div', { class: 'grow' },
           h('div', { class: 'u-name' }, u.fullName || u.name, ' ', h('span', { class: 'pill' }, u.signIn === 'google' ? 'Google' : u.signIn === 'test' ? 'Test' : 'Name')),
           h('div', { class: 'u-sub' }, `Shown as ${u.name} · joined ${new Date(u.createdAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}`),
-          h('div', { class: 'u-sub' }, `${u.lastWalk ? 'Last walk ' + day(u.lastWalk) : 'No walks yet'} · ${reminders}`),
+          h('div', { class: 'u-sub' }, `${u.lastWalk ? 'Last laps ' + day(u.lastWalk) : 'No laps yet'} · ${reminders}`),
           h('div', { class: 'u-sub' }, `🎟 ${Math.floor(u.meters / 1000)} raffle ${Math.floor(u.meters / 1000) === 1 ? 'entry' : 'entries'}`)),
         h('div', { class: 'u-km' }, h('b', null, km(u.meters)), h('span', null, 'km'))),
       h('div', { class: 'u-actions' }, walksBtn, renameBtn, delBtn));
@@ -72,19 +72,19 @@
 
   async function toggleWalks(u, li, btn, force) {
     const existing = li.querySelector('.walks');
-    if (existing && !force) { existing.remove(); openWalks.delete(u.id); btn.textContent = `Walks (${u.walks})`; return; }
+    if (existing && !force) { existing.remove(); openWalks.delete(u.id); btn.textContent = `Laps (${u.walks})`; return; }
     openWalks.add(u.id);
-    btn.textContent = 'Hide walks';
+    btn.textContent = 'Hide laps';
     const ol = h('ol', { class: 'walks' }, h('li', null, 'Loading…'));
     li.append(ol);
     try {
       const { walks } = await api(`/users/${u.id}/walks`);
-      if (!walks.length) { ol.replaceChildren(h('li', null, h('span', { class: 'grow' }, 'No walks logged.'))); return; }
+      if (!walks.length) { ol.replaceChildren(h('li', null, h('span', { class: 'grow' }, 'No laps logged.'))); return; }
       ol.replaceChildren(...walks.map((w) => h('li', null,
         h('span', { style: 'width:110px;font-weight:600' }, day(w.date)),
         h('span', { class: 'grow' }, w.laps ? `${w.laps} ${w.laps === 1 ? 'lap' : 'laps'}` : 'Distance'),
         h('b', null, `${km(w.meters)} km`),
-        h('button', { class: 'del-walk', type: 'button', 'aria-label': `Delete walk on ${day(w.date)}`, onclick: () => removeWalk(u, w) }, '✕'))));
+        h('button', { class: 'del-walk', type: 'button', 'aria-label': `Delete laps on ${day(w.date)}`, onclick: () => removeWalk(u, w) }, '✕'))));
     } catch (e) { ol.replaceChildren(h('li', null, e.message)); }
   }
 
@@ -104,14 +104,14 @@
   }
 
   async function removeUser(u) {
-    if (!confirm(`Delete ${u.fullName || u.name} and all ${u.walks} of their walks? This can't be undone.`)) return;
+    if (!confirm(`Delete ${u.fullName || u.name} and all ${u.walks} of their entries? This can't be undone.`)) return;
     try { await api(`/users/${u.id}`, { method: 'DELETE' }); openWalks.delete(u.id); toast('Deleted.'); await load(); }
     catch (e) { toast(e.message); }
   }
 
   async function removeWalk(u, w) {
-    if (!confirm(`Delete ${u.fullName || u.name}'s ${km(w.meters)} km walk on ${day(w.date)}?`)) return;
-    try { await api(`/walks/${w.id}`, { method: 'DELETE' }); toast('Walk deleted.'); await load(); }
+    if (!confirm(`Delete ${u.fullName || u.name}'s ${km(w.meters)} km on ${day(w.date)}?`)) return;
+    try { await api(`/walks/${w.id}`, { method: 'DELETE' }); toast('Deleted.'); await load(); }
     catch (e) { toast(e.message); }
   }
 
