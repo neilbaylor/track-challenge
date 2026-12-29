@@ -479,9 +479,15 @@ a.lb-row.me:active { background: #FBE2E2; }
 /* ---- raffle tickets sheet ---- */
 button.entries-chip { font: inherit; cursor: pointer; }
 button.entries-chip:active { transform: scale(.95); }
-.tickets-card { max-height: 86vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.tickets-card { max-height: 86vh; overflow: hidden; }
+.tickets-card > * { flex: none; }
+.tickets-card > .rt-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 6px 6px 8px; margin: 0 -6px; }
+.rt-grid.many { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rt-grid.many .rt { padding: 8px 10px; }
+.rt-grid.many .rt-no { font-size: 22px; }
+.rt-grid.many .rt-sub { font-size: 11px; }
 .tickets-card .raffle-row { border-top: 0; padding-top: 0; }
-.rt-grid { list-style: none; margin: 6px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rt-grid { list-style: none; margin: 6px 0 8px; padding: 0; align-content: start; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .rt { position: relative; background: var(--red); color: #fff; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
 .rt::before, .rt::after { content: ''; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--bg); }
 .rt::before { left: -6px; } .rt::after { right: -6px; }
