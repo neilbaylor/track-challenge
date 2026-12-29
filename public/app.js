@@ -1338,7 +1338,7 @@
         h('div', { class: 'stat' }, h('b', null, d.walks.length), h('span', null, d.walks.length === 1 ? 'walk' : 'walks')),
         h('div', { class: 'stat red' }, h('b', null, d.position.meters > 0 ? `#${d.position.rank}` : '—'), h('span', null, `${phaseNow() === 'ended' ? 'Final · ' : ''}of ${d.position.total}`)));
       if (animate) { kmB.textContent = '0.0'; afterScreenIn(() => countUp(kmB, d.position.meters / 1000)); }
-      raffleSlot.replaceChildren(h('div', { class: 'card raffle-card' },
+      raffleSlot.replaceChildren(h('button', { class: 'card raffle-card raffle-btn', type: 'button', 'aria-label': `${entriesText(entriesOf(d.position.meters))}. See your raffle tickets`, onclick: () => openTickets() },
         raffleRow(d.position.meters),
         h('span', { class: 'muted', style: 'font-size:13px' }, `1 entry for every full km. Drawn after ${fmtDay(state.config.endDate, { month: 'short', day: 'numeric' })}.`)));
     };

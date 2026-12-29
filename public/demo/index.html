@@ -504,6 +504,9 @@ button.entries-chip:active { transform: scale(.95); }
 .rt-no { font-family: var(--display); font-size: 26px; font-weight: 800; line-height: 1; }
 .rt-sub { font-size: 12px; font-weight: 600; opacity: .9; }
 .rt.pending { background: transparent; color: var(--red); outline: 2px dashed var(--red); outline-offset: -2px; }
+.raffle-btn { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; position: relative; padding-right: 40px; }
+.raffle-btn::after { content: ''; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -5px; border-right: 2.4px solid var(--muted); border-top: 2.4px solid var(--muted); transform: rotate(45deg); }
+.raffle-btn:active { transform: scale(.99); }
 </style>
 </head>
 <body>
@@ -2113,7 +2116,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
         h('div', { class: 'stat' }, h('b', null, d.walks.length), h('span', null, d.walks.length === 1 ? 'walk' : 'walks')),
         h('div', { class: 'stat red' }, h('b', null, d.position.meters > 0 ? `#${d.position.rank}` : '—'), h('span', null, `${phaseNow() === 'ended' ? 'Final · ' : ''}of ${d.position.total}`)));
       if (animate) { kmB.textContent = '0.0'; afterScreenIn(() => countUp(kmB, d.position.meters / 1000)); }
-      raffleSlot.replaceChildren(h('div', { class: 'card raffle-card' },
+      raffleSlot.replaceChildren(h('button', { class: 'card raffle-card raffle-btn', type: 'button', 'aria-label': `${entriesText(entriesOf(d.position.meters))}. See your raffle tickets`, onclick: () => openTickets() },
         raffleRow(d.position.meters),
         h('span', { class: 'muted', style: 'font-size:13px' }, `1 entry for every full km. Drawn after ${fmtDay(state.config.endDate, { month: 'short', day: 'numeric' })}.`)));
     };
