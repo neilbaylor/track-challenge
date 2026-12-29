@@ -282,7 +282,7 @@
     const sheet = h('div', { class: 'ask', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tkTitle' },
       h('div', { class: 'ask-scrim' }),
       h('div', { class: 'ask-card tickets-card' },
-        h('h2', { id: 'tkTitle', class: 'ask-title' }, 'Your raffle tickets'),
+        h('h2', { id: 'tkTitle', class: 'ask-title' }, 'Your Raffle Tickets'),
         h('p', { class: 'ask-body' }, '1 ticket for every full km.',
           h('span', { class: 'ask-note' }, `Drawn for a gift card after ${fmtDay(state.config.endDate, { month: 'short', day: 'numeric' })}`)),
         raffleRow(total + pendingMeters),
