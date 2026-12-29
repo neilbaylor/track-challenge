@@ -399,7 +399,7 @@
     state.route = name;
     state.vt = null;
     const el = ROUTES[name]();
-    document.title = { home: 'Track Challenge', log: 'Log laps · Track Challenge', saved: 'Saved · Track Challenge', me: 'My laps · Track Challenge', walker: `${(state.walker && state.walker.name) || 'Walker'} · Track Challenge`, reminders: 'Reminders · Track Challenge', signin: 'Track Challenge · Variety Village' }[name];
+    document.title = { home: 'Track Challenge', log: 'Log laps · Track Challenge', saved: 'Saved · Track Challenge', me: 'My Laps · Track Challenge', walker: `${(state.walker && state.walker.name) || 'Walker'} · Track Challenge`, reminders: 'Reminders · Track Challenge', signin: 'Track Challenge · Variety Village' }[name];
 
     const settled = () => el.classList.add('in');
     if (!state.introDone || reduceMotion || !$app.firstElementChild) {
@@ -885,7 +885,7 @@
     const boardSlot = h('section', { 'aria-label': 'Leaderboard', style: 'display:flex;flex-direction:column;gap:12px' });
     const me = state.user;
 
-    const meBtn = h('a', { href: '#/me', class: 'icon-btn', 'aria-label': 'My laps and settings', style: 'padding:0;overflow:hidden', onclick: (e) => { e.preventDefault(); go('#/me', 'fwd'); } },
+    const meBtn = h('a', { href: '#/me', class: 'icon-btn', 'aria-label': 'My Laps and settings', style: 'padding:0;overflow:hidden', onclick: (e) => { e.preventDefault(); go('#/me', 'fwd'); } },
       avatar({ name: me.name, picture: me.picture }, 'lg'));
 
     const ended = phaseNow() === 'ended';
@@ -894,7 +894,7 @@
     if (!canLog()) logBtn.style.opacity = '.55';
     const bar = h('nav', { class: 'bar', 'aria-label': 'Actions' },
       !ended && logBtn,
-      h('a', { href: '#/me', class: 'btn btn-outline', style: 'flex:1', onclick: (e) => { e.preventDefault(); go('#/me', 'fwd'); } }, 'My laps'));
+      h('a', { href: '#/me', class: 'btn btn-outline', style: 'flex:1', onclick: (e) => { e.preventDefault(); go('#/me', 'fwd'); } }, 'My Laps'));
 
     let firstFill = true;
     let lastJson = '';
@@ -956,7 +956,7 @@
     else if (pos.ahead) chase = `${kmUp(pos.ahead.gapMeters + 1)} km to pass ${pos.ahead.name} for #${pos.ahead.rank}`;
     else chase = 'You’re in first place — keep it up!';
     const laps = Math.round(pos.meters / state.config.lapMeters);
-    const card = h('a', { href: '#/me', class: 'card standing standing-link', 'aria-label': `Your standing: #${pos.rank} of ${pos.total}, ${km1(pos.meters)} km. Open My laps`, onclick: (e) => { e.preventDefault(); go('#/me', 'fwd'); } },
+    const card = h('a', { href: '#/me', class: 'card standing standing-link', 'aria-label': `Your standing: #${pos.rank} of ${pos.total}, ${km1(pos.meters)} km. Open My Laps`, onclick: (e) => { e.preventDefault(); go('#/me', 'fwd'); } },
       h('span', { class: 'standing-chev', 'aria-hidden': 'true' }, icon(ICONS.chev, 18, 2.4)),
       h('div', { style: 'display:flex;align-items:flex-end;justify-content:space-between;gap:12px' },
         h('div', { style: 'display:flex;flex-direction:column;gap:4px' },
@@ -998,7 +998,7 @@
     const isMe = p.me || (state.user && p.id === state.user.id);
     const a = h('a', {
       href: isMe ? '#/me' : '#/walker', class: props.class, style: props.style,
-      'aria-label': `${isMe ? 'You' : p.name}, rank ${p.rank}, ${km1(p.meters)} km. ${isMe ? 'Open My laps' : 'See their laps'}`,
+      'aria-label': `${isMe ? 'You' : p.name}, rank ${p.rank}, ${km1(p.meters)} km. ${isMe ? 'Open My Laps' : 'See their laps'}`,
       onclick: (e) => { e.preventDefault(); openWalker(p); },
     }, ...kids, h('span', { class: 'lb-chev', 'aria-hidden': 'true' }, icon(ICONS.chev, 16, 2.4)));
     return h('li', null, a);
@@ -1501,7 +1501,7 @@
 
     return h('div', { class: 'screen' },
       h('div', { class: 'body' },
-        pageHeader('My laps', '#/home', avatar({ name: u.name, picture: u.picture }, 'lg')),
+        pageHeader('My Laps', '#/home', avatar({ name: u.name, picture: u.picture }, 'lg')),
         h('span', { class: 'muted', style: 'margin-top:-8px;font-size:14px;line-height:1.4' }, `Signed in as ${u.fullName || u.name} · shown as ${u.name}`),
         statsSlot,
         raffleSlot,
