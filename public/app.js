@@ -88,6 +88,42 @@
     toastTimer = setTimeout(() => $toast.classList.remove('show'), ms);
   }
 
+  /** Let a bottom sheet be swiped down to close (like iOS). Scrolling lists inside it still scroll. */
+  function swipeToClose(sheet, onClose) {
+    const card = sheet.querySelector('.ask-card');
+    const scrim = sheet.querySelector('.ask-scrim');
+    card.prepend(h('span', { class: 'ask-grab', 'aria-hidden': 'true' }));
+    let y0 = 0, t0 = 0, dy = 0, dragging = false, scroller = null;
+    card.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      y0 = e.touches[0].clientY; t0 = e.timeStamp; dy = 0; dragging = false;
+      scroller = e.target.closest('.rt-grid');
+    }, { passive: true });
+    card.addEventListener('touchmove', (e) => {
+      const d = e.touches[0].clientY - y0;
+      if (!dragging) {
+        if (d < 6) return;                                     // only downward swipes
+        if (scroller && scroller.scrollTop > 0) return;        // let the list scroll back up first
+        dragging = true; y0 = e.touches[0].clientY;
+        card.style.transition = 'none'; scrim.style.transition = 'none';
+      }
+      e.preventDefault();
+      dy = Math.max(0, e.touches[0].clientY - y0);
+      card.style.transform = `translateY(${dy}px)`;
+      scrim.style.opacity = String(Math.max(0, 1 - dy / (card.offsetHeight * 1.2)));
+    }, { passive: false });
+    const end = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      const fast = dy / Math.max(1, e.timeStamp - t0) > 0.6;
+      card.style.transition = ''; scrim.style.transition = '';
+      card.style.transform = ''; scrim.style.opacity = '';
+      if (dy > Math.min(120, card.offsetHeight * 0.3) || (fast && dy > 30)) onClose();
+    };
+    card.addEventListener('touchend', end);
+    card.addEventListener('touchcancel', end);
+  }
+
   /** A small bottom sheet. Resolves 'main' (big button), 'alt' (text button) or false (tapped outside / Esc). */
   function askSheet({ title, body, main, alt }) {
     return new Promise((resolve) => {
@@ -108,6 +144,7 @@
           h('button', { class: 'btn btn-text btn-block ask-yes', type: 'button', onclick: () => close('alt') }, alt)));
       document.body.append(sheet);
       document.addEventListener('keydown', onKey);
+      swipeToClose(sheet, () => close(false));
       requestAnimationFrame(() => { sheet.classList.add('show'); keep.focus(); });
     });
   }
@@ -244,6 +281,7 @@
     const onKey = (e) => { if (e.key === 'Escape') close(); };
     done.addEventListener('click', close);
     sheet.firstChild.addEventListener('click', close);
+    swipeToClose(sheet, close);
     document.body.append(sheet);
     document.addEventListener('keydown', onKey);
     requestAnimationFrame(() => { sheet.classList.add('show'); done.focus({ preventScroll: true }); });
