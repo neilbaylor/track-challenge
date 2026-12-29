@@ -40,16 +40,21 @@ async function sendToUser(userId, payload) {
   return sent;
 }
 
-/** The daily message, written from where this person stands right now. */
+/** Raffle entries: one for every full km. */
+const entries = (m) => Math.floor(m / 1000);
+const tickets = (n) => `🎟 ${n} raffle ${n === 1 ? 'entry' : 'entries'}`;
+
+/** The daily message, written from where this person stands right now. Kept short for lock screens. */
 function dailyMessage(pos, isLastDay) {
   if (!pos || pos.meters === 0) {
-    return { title: isLastDay ? 'Last day of the challenge!' : 'The track is waiting', body: 'Log your first walk and get on the leaderboard.' };
+    return { title: isLastDay ? 'Last day of the challenge!' : 'The track is waiting', body: 'Every km earns a raffle entry 🎟' };
   }
-  const where = `You’re #${pos.rank} with ${km(pos.meters)} km`;
-  if (isLastDay) return { title: 'Last day — final push!', body: `${where}. The challenge ends tonight.` };
-  if (!pos.ahead) return { title: `${where} — you’re leading!`, body: 'A few laps today keeps you out front.' };
+  const title = `You’re #${pos.rank} · ${km(pos.meters)} km`;
+  const t = tickets(entries(pos.meters));
+  if (isLastDay) return { title: 'Last day — final push!', body: `You’re #${pos.rank} · ${t}. Ends tonight.` };
+  if (!pos.ahead) return { title, body: `Still leading. ${t}` };
   const gap = (Math.ceil((pos.ahead.gapMeters + 1) / 100) / 10).toFixed(1);
-  return { title: where, body: `${gap} km to pass ${pos.ahead.name.replace(/\.$/, '')} for #${pos.ahead.rank}. A walk today could do it.` };
+  return { title, body: `${gap} km to pass ${pos.ahead.name.replace(/\.$/, '').split(' ')[0]}. ${t}` };
 }
 
 /** Records a send so it never happens twice. Returns false if already sent. */
@@ -84,8 +89,9 @@ async function tick() {
     for (const { id } of due) {
       if (!(await claim(id, 'final', today))) continue;
       const pos = positionOf(await getStandings(id), id);
-      const body = pos && pos.meters > 0
-        ? `You finished #${pos.rank} of ${pos.total} with ${km(pos.meters)} km.${winner && winner.id !== id ? ` ${winner.name} took first.` : ' You won!'}`
+      const body = pos && pos.meters >= 1000
+        ? `You finished #${pos.rank} · 🎟 ${entries(pos.meters)} ${entries(pos.meters) === 1 ? 'entry' : 'entries'} in the draw`
+        : pos && pos.meters > 0 ? `You finished #${pos.rank} of ${pos.total}. Thanks for walking!`
         : `${winner ? winner.name + ' took first.' : ''} Thanks for being part of it!`;
       await sendToUser(id, { title: 'Final results are in', body, url: '/#/home', tag: 'final' });
     }

@@ -60,6 +60,7 @@
     trash: ['M3 6h18', 'M8 6V4h8v2', 'M19 6l-1 14H6L5 6'],
     share: ['M12 3v12', 'M8 7l4-4 4 4', 'M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7'],
     crown: 'M2 20h20L19 7l-5 6-2-9-2 9-5-6z',
+    ticket: ['M15 5v2M15 11v2M15 17v2', 'M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2'],
   };
 
   async function api(path, opts = {}) {
@@ -147,6 +148,36 @@
     }, 0);
   }
   function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+  /* ---- Raffle: one entry for every full km of your total ---- */
+  const entriesOf = (m) => Math.floor(m / 1000);
+  const entriesText = (n) => `${n} raffle ${n === 1 ? 'entry' : 'entries'}`;
+  const toNextEntry = (m) => ((1000 - (m % 1000)) / 1000).toFixed(1);
+  /** A red ticket pops out at (x, y) with confetti, then flies into `target`; `land` runs as it arrives. */
+  function flyTicket(x, y, target, n, land) {
+    if (reduceMotion || !target.isConnected) { land(); return; }
+    const t = h('div', { class: 'ticket-fly', 'aria-hidden': 'true' }, icon(ICONS.ticket, 20, 2.2), h('span', null, `+${n}`));
+    document.body.append(t);
+    const w = t.offsetWidth, ht = t.offsetHeight;
+    const r = target.getBoundingClientRect();
+    const dx = r.left + r.width / 2 - x, dy = r.top + r.height / 2 - y;
+    t.style.left = `${x - w / 2}px`; t.style.top = `${y - ht / 2}px`;
+    confetti(x, y);
+    const a = t.animate([
+      { transform: 'scale(.3) rotate(-14deg)', opacity: 0 },
+      { transform: 'scale(1.15) rotate(4deg)', opacity: 1, offset: .22 },
+      { transform: 'scale(1) rotate(0)', opacity: 1, offset: .5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(.3) rotate(18deg)`, opacity: .4 },
+    ], { duration: 1250, easing: 'cubic-bezier(.3,.7,.3,1)' });
+    const done = () => { t.remove(); land(); };
+    a.finished.then(done, done);
+  }
+  /** Ticket icon + count, used on Log a walk. */
+  function entriesChip() {
+    const num = h('b', null, '–');
+    const el = h('span', { class: 'entries-chip', 'aria-label': 'Raffle entries' }, icon(ICONS.ticket, 18, 2.2), num);
+    return { el, num };
+  }
 
   function avatar(person, cls = '') {
     const el = h('span', { class: `avatar ${cls}`, 'aria-hidden': 'true' }, initials(person.name));
@@ -790,11 +821,22 @@
         h('div', { style: 'display:flex;flex-direction:column;align-items:flex-end' },
           h('span', { class: 'standing-km' }, kmEl, ' km'),
           h('span', { class: 'muted', style: 'font-size:13px' }, `≈ ${laps} laps · ${pos.walks} ${pos.walks === 1 ? 'walk' : 'walks'}`))),
-      h('div', { class: 'chase' }, chase));
+      h('div', { class: 'chase' }, chase),
+      pos.meters > 0 && raffleRow(pos.meters));
     if (animate && from !== pos.meters) afterScreenIn(() => countUp(kmEl, pos.meters / 1000, { from: from / 1000, duration: from ? 1100 : 1000 }));
     else kmEl.textContent = km1(pos.meters);
     state.shownMeters = pos.meters;
     return card;
+  }
+
+  /** Ticket count with progress to the next entry. */
+  function raffleRow(m) {
+    const n = entriesOf(m), over = phaseNow() === 'ended';
+    return h('div', { class: 'raffle-row' },
+      h('div', { class: 'raffle-top' }, icon(ICONS.ticket, 18, 2.2),
+        h('span', { class: 'grow' }, h('b', null, entriesText(n))),
+        !over && h('span', { class: 'muted', style: 'font-size:13px' }, `next in ${toNextEntry(m)} km`)),
+      !over && h('div', { class: 'raffle-bar' }, h('i', { style: `width:${(m % 1000) / 10}%` })));
   }
 
   /** A leaderboard row that opens that walker's page (or My walks for you). */
@@ -889,6 +931,28 @@
     if (!L.day || L.day < earliest || L.day > latest) L.day = latest;
     const yesterday = addDays(today, -1);
 
+    // --- raffle entries: your total so far + this walk
+    const chip = entriesChip();
+    let baseMeters = state.me ? state.me.position && state.me.position.meters : state.board && state.board.me ? state.board.me.meters : null;
+    let shownEntries = null;
+    const syncEntries = (how) => {
+      if (baseMeters == null) return;
+      const n = entriesOf(baseMeters + meters());
+      const prev = shownEntries;
+      shownEntries = n;
+      chip.el.setAttribute('aria-label', entriesText(n));
+      if (prev == null || n <= prev || how === 'quiet') { chip.num.textContent = n; return false; }
+      if (how === 'fly') {
+        setTimeout(() => {
+          if (!track.isConnected) { chip.num.textContent = shownEntries; return; }
+          const tr = track.getBoundingClientRect();
+          flyTicket(tr.left + tr.width / 2, tr.top + tr.height / 2, chip.el, n - prev, () => { chip.num.textContent = shownEntries; bump(chip.el); });
+        }, 420);
+      } else { chip.num.textContent = n; bump(chip.el); }
+      return true;
+    };
+    if (baseMeters == null) api('/me').then((d) => { state.me = d; baseMeters = d.position ? d.position.meters : 0; syncEntries('quiet'); }).catch(() => {});
+
     // --- day chips
     const dateInput = h('input', { type: 'date', min: earliest, max: latest, 'aria-label': 'Pick a day' });
     const pickChip = h('label', { class: 'chip date-chip', style: 'display:inline-flex;align-items:center;gap:6px' }, icon(ICONS.cal, 16, 2), h('span'), dateInput);
@@ -924,7 +988,8 @@
       bump(lapNum);
       lapSub.textContent = `laps · ${km2(L.laps * cfg.lapMeters)} km`;
       paintTrack(track, L.laps);
-      if (!quiet && Math.floor(L.laps / 5) > Math.floor(prev / 5)) {
+      const earned = syncEntries(quiet ? 'quiet' : 'fly');
+      if (!quiet && !earned && Math.floor(L.laps / 5) > Math.floor(prev / 5)) {
         // Reached 5, 10, 15…: the track just filled — celebrate from the finish line as the last lane lands.
         setTimeout(() => {
           if (!track.isConnected) return;
@@ -952,6 +1017,7 @@
       if (!fromInput) { kmInput.value = L.km; bump(kmInput); }
       kmHint.textContent = `≈ ${Math.round((kmVal() * 1000) / cfg.lapMeters)} laps of the track`;
       syncCta();
+      syncEntries('bump');
     };
     kmInput.addEventListener('input', () => setKm(kmInput.value.replace(/[^\d.,]/g, ''), true));
     const kmPane = h('div', { class: 'pane' },
@@ -984,6 +1050,7 @@
       lapsPane.hidden = m !== 'laps';
       kmPane.hidden = m !== 'km';
       syncCta();
+      syncEntries('quiet');
     };
     lapsTab.addEventListener('click', () => setMode('laps'));
     kmTab.addEventListener('click', () => setMode('km'));
@@ -1021,7 +1088,7 @@
 
     return h('div', { class: 'screen' },
       h('div', { class: 'body', style: 'gap:14px' },
-        pageHeader('Log a walk', `#/${state.logFrom || 'home'}`, null, true),
+        pageHeader('Log a walk', `#/${state.logFrom || 'home'}`, canLog() ? chip.el : null, true),
         closed,
         h('div', { class: 'days' }, todayChip, yChip, pickChip),
         seg,
@@ -1060,6 +1127,21 @@
       h('div', { class: 'grow lb-name', style: p.me ? 'font-weight:800' : '' }, p.me ? 'You' : p.name),
       h('div', { class: 'lb-km' }, h('b', null, km1(p.meters)), h('span', null, 'km'))));
 
+    const gained = entriesOf(r.after.meters) - entriesOf(r.before.meters);
+    const total = entriesOf(r.after.meters);
+    const raffle = gained > 0
+      ? h('div', { class: 'ticket-card' }, icon(ICONS.ticket, 28, 2),
+          h('div', { style: 'display:flex;flex-direction:column;gap:2px;min-width:0' },
+            h('span', { class: 'ticket-big' }, `+${gained} raffle ${gained === 1 ? 'entry' : 'entries'}`),
+            h('span', { style: 'font-size:13px' }, `You now have ${total} for the gift card draw`)))
+      : h('div', { class: 'raffle-line' }, icon(ICONS.ticket, 18, 2.2),
+          h('span', null, total ? `${entriesText(total)} · ${toNextEntry(r.after.meters)} km to the next` : `${toNextEntry(r.after.meters)} km to your first raffle entry`));
+    if (gained > 0) afterScreenIn(() => setTimeout(() => {
+      if (!raffle.isConnected) return;
+      const b = raffle.getBoundingClientRect();
+      confetti(b.left + b.width / 2, b.top + b.height / 2);
+    }, 650));
+
     const undo = h('button', { class: 'btn btn-text', type: 'button' }, 'Undo — that wasn’t right');
     undo.addEventListener('click', async () => {
       undo.disabled = true;
@@ -1078,6 +1160,7 @@
           h('span', { class: 'label' }, `Walk saved · ${r.dayLabel}`),
           h('span', { class: 'saved-km' }, kmEl, ' km'),
           h('span', { style: 'font-size:15px;color:var(--soft)' }, `${howText} · your total is now `, h('strong', { style: 'color:var(--ink)' }, `${km1(r.after.meters)} km`))),
+        raffle,
         h('div', { class: 'rank-card' },
           h('div', { style: 'display:flex;flex-direction:column;gap:2px;min-width:0' },
             h('span', { class: 'label', style: 'color:#D6D3D1' }, label),
@@ -1151,6 +1234,7 @@
   function renderMe() {
     const u = state.user;
     const statsSlot = h('div', { class: 'stats' }, [0, 1, 2].map(() => h('div', { class: 'skel', style: 'height:68px' })));
+    const raffleSlot = h('div');
     const listSlot = h('ol', { class: 'list' }, [0, 1, 2].map(() => h('li', { class: 'skel', style: 'height:62px' })));
     const editable = phaseNow() !== 'ended' || state.config.allowEarlyLogging;
 
@@ -1161,6 +1245,9 @@
         h('div', { class: 'stat' }, h('b', null, d.walks.length), h('span', null, d.walks.length === 1 ? 'walk' : 'walks')),
         h('div', { class: 'stat red' }, h('b', null, d.position.meters > 0 ? `#${d.position.rank}` : '—'), h('span', null, `${phaseNow() === 'ended' ? 'Final · ' : ''}of ${d.position.total}`)));
       if (animate) { kmB.textContent = '0.0'; afterScreenIn(() => countUp(kmB, d.position.meters / 1000)); }
+      raffleSlot.replaceChildren(h('div', { class: 'card raffle-card' },
+        raffleRow(d.position.meters),
+        h('span', { class: 'muted', style: 'font-size:13px' }, `1 entry for every full km. Drawn after ${fmtDay(state.config.endDate, { month: 'short', day: 'numeric' })}.`)));
     };
     const fillList = (d) => {
       if (!d.walks.length) { listSlot.replaceChildren(h('li', { class: 'empty' }, 'No walks yet — they’ll show up here.')); return; }
@@ -1253,6 +1340,7 @@
         pageHeader('My walks', '#/home', avatar({ name: u.name, picture: u.picture }, 'lg')),
         h('span', { class: 'muted', style: 'margin-top:-8px;font-size:14px;line-height:1.4' }, `Signed in as ${u.fullName || u.name} · shown as ${u.name}`),
         statsSlot,
+        raffleSlot,
         h('section', { style: 'display:flex;flex-direction:column;gap:12px' }, h('span', { class: 'label' }, 'History'), listSlot),
         h('section', { style: 'display:flex;flex-direction:column;gap:12px' },
           h('span', { class: 'label' }, 'Settings'),

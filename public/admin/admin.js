@@ -62,7 +62,8 @@
         h('div', { class: 'grow' },
           h('div', { class: 'u-name' }, u.fullName || u.name, ' ', h('span', { class: 'pill' }, u.signIn === 'google' ? 'Google' : u.signIn === 'test' ? 'Test' : 'Name')),
           h('div', { class: 'u-sub' }, `Shown as ${u.name} · joined ${new Date(u.createdAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}`),
-          h('div', { class: 'u-sub' }, `${u.lastWalk ? 'Last walk ' + day(u.lastWalk) : 'No walks yet'} · ${reminders}`)),
+          h('div', { class: 'u-sub' }, `${u.lastWalk ? 'Last walk ' + day(u.lastWalk) : 'No walks yet'} · ${reminders}`),
+          h('div', { class: 'u-sub' }, `🎟 ${Math.floor(u.meters / 1000)} raffle ${Math.floor(u.meters / 1000) === 1 ? 'entry' : 'entries'}`)),
         h('div', { class: 'u-km' }, h('b', null, km(u.meters)), h('span', null, 'km'))),
       h('div', { class: 'u-actions' }, walksBtn, renameBtn, delBtn));
     if (openWalks.has(u.id)) toggleWalks(u, li, walksBtn, true);

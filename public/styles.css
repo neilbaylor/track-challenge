@@ -445,3 +445,23 @@ a.lb-row.me:active { background: #FBE2E2; }
 .signin-panel .name-row input:focus-visible { background: #fff; border-color: var(--ink); }
 @media (max-height: 740px) { .signin-panel { padding-top: var(--s4); padding-bottom: calc(var(--s4) + var(--safe-bottom)); gap: var(--s2); } }
 .signin-panel .name-login { margin-top: var(--s2); }
+
+/* ---- Raffle entries ---- */
+.entries-chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--red); font-size: 15px; }
+.entries-chip b { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 800; }
+.entries-chip.bump { animation: bump .35s var(--ease); }
+.ticket-fly { position: fixed; z-index: 45; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; background: var(--red); color: #fff; font-family: var(--display); font-size: 22px; font-weight: 800; pointer-events: none; will-change: transform, opacity; }
+.ticket-card { position: relative; display: flex; align-items: center; gap: 14px; background: var(--red); color: #fff; border-radius: 16px; padding: 14px 18px; animation: rise .6s .3s var(--ease) both; }
+.ticket-card::before, .ticket-card::after { content: ''; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--bg); }
+.ticket-card::before { left: -8px; } .ticket-card::after { right: -8px; }
+.ticket-big { font-family: var(--display); font-size: 26px; font-weight: 800; line-height: 1; }
+.raffle-line { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; color: var(--soft); }
+.raffle-line svg { color: var(--red); flex: none; }
+.raffle-row { display: flex; flex-direction: column; gap: 8px; padding-top: var(--s3); border-top: 1px solid var(--line2); }
+.raffle-top { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.raffle-top svg { color: var(--red); flex: none; }
+.raffle-top b { font-weight: 700; }
+.raffle-bar { height: 4px; border-radius: 2px; background: var(--line2); overflow: hidden; }
+.raffle-bar i { display: block; height: 100%; background: var(--red); border-radius: 2px; }
+.raffle-card { display: flex; flex-direction: column; gap: 10px; }
+.raffle-card .raffle-row { border-top: 0; padding-top: 0; }
