@@ -209,28 +209,42 @@
     }, 0);
   }
   function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  /** Same little scale pop as bump(), via the Web Animations API (no forced reflow). */
+  function pop(el) { if (!reduceMotion) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
 
   /* ---- Raffle: one entry for every full km of your total ---- */
   const entriesOf = (m) => Math.floor(m / 1000);
   const entriesText = (n) => `${n} raffle ${n === 1 ? 'entry' : 'entries'}`;
   const toNextEntry = (m) => ((1000 - (m % 1000)) / 1000).toFixed(1);
-  /** A red ticket pops out at (x, y) with confetti, then flies into `target`; `land` runs as it arrives. */
+  /**
+   * A red ticket pops out at (x, y) with confetti, then flies into `target`; `land` runs as it arrives.
+   * Perf: one reusable element parked at the top-left; it moves only with transform/opacity
+   * (compositor-only, no layout), its size is measured once, and a new flight finishes the last one.
+   */
+  const fly = { el: null, label: null, w: 0, h: 0, anim: null };
   function flyTicket(x, y, target, n, land) {
     if (reduceMotion || !target.isConnected) { land(); return; }
-    const t = h('div', { class: 'ticket-fly', 'aria-hidden': 'true' }, icon(ICONS.ticket, 20, 2.2), h('span', null, `+${n}`));
-    document.body.append(t);
-    const w = t.offsetWidth, ht = t.offsetHeight;
+    if (fly.anim) fly.anim.finish();                     // quick taps: land the previous ticket now
+    if (!fly.el) {
+      fly.label = h('span', null, '');
+      fly.el = h('div', { class: 'ticket-fly', 'aria-hidden': 'true' }, icon(ICONS.ticket, 20, 2.2), fly.label);
+      fly.label.textContent = '+8';                      // widest likely label, so the size fits all
+      document.body.append(fly.el);
+      fly.w = fly.el.offsetWidth; fly.h = fly.el.offsetHeight;
+    }
+    fly.label.textContent = `+${n}`;
     const r = target.getBoundingClientRect();
-    const dx = r.left + r.width / 2 - x, dy = r.top + r.height / 2 - y;
-    t.style.left = `${x - w / 2}px`; t.style.top = `${y - ht / 2}px`;
-    setTimeout(() => confetti(x, y), 110); // burst as the ticket reaches full size
-    const a = t.animate([
-      { transform: 'scale(.5) rotate(-14deg)', opacity: 0 },
-      { transform: 'scale(1.15) rotate(4deg)', opacity: 1, offset: .1 },
-      { transform: 'scale(1) rotate(0)', opacity: 1, offset: .45 },
-      { transform: `translate(${dx}px, ${dy}px) scale(.3) rotate(18deg)`, opacity: .4 },
+    const x0 = x - fly.w / 2, y0 = y - fly.h / 2;
+    const x1 = r.left + r.width / 2 - fly.w / 2, y1 = r.top + r.height / 2 - fly.h / 2;
+    const at = (px, py, sc, rot) => `translate3d(${px}px, ${py}px, 0) scale(${sc}) rotate(${rot}deg)`;
+    setTimeout(() => confetti(x, y), 110);               // burst as the ticket reaches full size
+    const a = fly.anim = fly.el.animate([
+      { transform: at(x0, y0, 0.5, -14), opacity: 0 },
+      { transform: at(x0, y0, 1.15, 4), opacity: 1, offset: 0.1 },
+      { transform: at(x0, y0, 1, 0), opacity: 1, offset: 0.45 },
+      { transform: at(x1, y1, 0.3, 18), opacity: 0.4 },
     ], { duration: 1250, easing: 'cubic-bezier(.3,.7,.3,1)' });
-    const done = () => { t.remove(); land(); };
+    const done = () => { if (fly.anim === a) fly.anim = null; land(); };
     a.finished.then(done, done);
   }
   /** Ticket icon + count, used on Log a walk. */
@@ -1080,7 +1094,7 @@
         setTimeout(() => {
           if (!track.isConnected) { chip.num.textContent = shownEntries; return; }
           const tr = track.getBoundingClientRect();
-          flyTicket(tr.left + tr.width / 2, tr.top + tr.height / 2, chip.el, n - prev, () => { chip.num.textContent = shownEntries; bump(chip.el); });
+          flyTicket(tr.left + tr.width / 2, tr.top + tr.height / 2, chip.el, n - prev, () => { chip.num.textContent = shownEntries; pop(chip.el); });
         }, 420);
       } else {
         chip.num.textContent = n; bump(chip.el);
@@ -1193,7 +1207,7 @@
     function syncCta() {
       const m = meters();
       cta.disabled = m <= 0 || !canLog();
-      cta.textContent = m > 0 ? `Add ${L.mode === 'laps' ? km2(m) : km1(m)} km${L.day !== today ? ` · ${fmtDay(L.day, { month: 'short', day: 'numeric' })}` : ''}` : (L.mode === 'laps' ? 'Add your laps' : 'Enter a distance');
+      cta.textContent = m > 0 ? `Add ${L.laps} ${L.laps === 1 ? 'lap' : 'laps'}${L.day !== today ? ` · ${fmtDay(L.day, { month: 'short', day: 'numeric' })}` : ''}` : (L.mode === 'laps' ? 'Add your laps' : 'Enter a distance');
     }
     state.saveWalk = () => { if (!cta.disabled) cta.click(); };
     cta.addEventListener('click', async () => {

@@ -450,7 +450,7 @@ a.lb-row.me:active { background: #FBE2E2; }
 .entries-chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--red); font-size: 15px; }
 .entries-chip b { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 800; }
 .entries-chip.bump { animation: bump .35s var(--ease); }
-.ticket-fly { position: fixed; z-index: 45; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; background: var(--red); color: #fff; font-family: var(--display); font-size: 22px; font-weight: 800; pointer-events: none; will-change: transform, opacity; }
+.ticket-fly { position: fixed; left: 0; top: 0; opacity: 0; contain: layout paint style; backface-visibility: hidden; z-index: 45; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; background: var(--red); color: #fff; font-family: var(--display); font-size: 22px; font-weight: 800; pointer-events: none; will-change: transform, opacity; }
 .ticket-card { position: relative; display: flex; align-items: center; gap: 14px; background: var(--red); color: #fff; border-radius: 16px; padding: 14px 18px; animation: rise .6s .3s var(--ease) both; }
 .ticket-card::before, .ticket-card::after { content: ''; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--bg); }
 .ticket-card::before { left: -8px; } .ticket-card::after { right: -8px; }
