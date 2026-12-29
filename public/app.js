@@ -399,7 +399,7 @@
     state.route = name;
     state.vt = null;
     const el = ROUTES[name]();
-    document.title = { home: 'Track Challenge', log: 'Log laps · Track Challenge', saved: 'Saved · Track Challenge', me: 'My Laps · Track Challenge', walker: `${(state.walker && state.walker.name) || 'Walker'} · Track Challenge`, reminders: 'Reminders · Track Challenge', signin: 'Track Challenge · Variety Village' }[name];
+    document.title = { home: 'Track Challenge', log: 'Log Laps · Track Challenge', saved: 'Saved · Track Challenge', me: 'My Laps · Track Challenge', walker: `${(state.walker && state.walker.name) || 'Walker'} · Track Challenge`, reminders: 'Reminders · Track Challenge', signin: 'Track Challenge · Variety Village' }[name];
 
     const settled = () => el.classList.add('in');
     if (!state.introDone || reduceMotion || !$app.firstElementChild) {
@@ -890,7 +890,7 @@
 
     const ended = phaseNow() === 'ended';
     const logBtn = h('a', { href: '#/log', class: 'btn btn-red cta', style: 'flex:2', onclick: (e) => { e.preventDefault(); if (canLog()) openLog(); else toast(`Logging opens ${fmtDay(cfg.startDate, { month: 'short', day: 'numeric' })}. See you at the track!`); } },
-      icon(ICONS.plus, 20, 2.6), canLog() ? 'Log laps' : `Opens ${fmtDay(cfg.startDate, { month: 'short', day: 'numeric' })}`);
+      icon(ICONS.plus, 20, 2.6), canLog() ? 'Log Laps' : `Opens ${fmtDay(cfg.startDate, { month: 'short', day: 'numeric' })}`);
     if (!canLog()) logBtn.style.opacity = '.55';
     const bar = h('nav', { class: 'bar', 'aria-label': 'Actions' },
       !ended && logBtn,
@@ -1250,7 +1250,7 @@
 
     return h('div', { class: 'screen' },
       h('div', { class: 'body', style: 'gap:14px' },
-        pageHeader('Log laps', `#/${state.logFrom || 'home'}`, canLog() ? chip.el : null, true),
+        pageHeader('Log Laps', `#/${state.logFrom || 'home'}`, canLog() ? chip.el : null, true),
         closed,
         h('div', { class: 'days' }, todayChip, yChip, pickChip),
         h('div', { class: 'panes' }, lapsPane)),
@@ -1517,7 +1517,7 @@
                  testBtn],
             signOut))),
       canLog() && h('div', { class: 'bar' },
-        h('a', { href: '#/log', class: 'btn btn-red btn-block', onclick: (e) => { e.preventDefault(); openLog(); } }, icon(ICONS.plus, 20, 2.6), 'Log laps')));
+        h('a', { href: '#/log', class: 'btn btn-red btn-block', onclick: (e) => { e.preventDefault(); openLog(); } }, icon(ICONS.plus, 20, 2.6), 'Log Laps')));
   }
 
   /* ================= intro ================= */
