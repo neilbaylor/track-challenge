@@ -12,7 +12,7 @@ async function getStandings(viewerId = null) {
   const { rows } = await q(`
     SELECT u.id, u.display_name AS name, u.full_name, u.picture,
            COALESCE(SUM(w.meters), 0)::int AS meters,
-           COUNT(w.id)::int AS walks,
+           COUNT(DISTINCT w.walk_date)::int AS walks, -- days with laps logged
            MAX(w.created_at) AS last_walk
       FROM users u
       LEFT JOIN walks w ON w.user_id = u.id

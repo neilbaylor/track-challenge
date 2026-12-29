@@ -214,6 +214,7 @@
 
   /* ---- Raffle: one entry for every full km of your total ---- */
   const entriesOf = (m) => Math.floor(m / 1000);
+  const daysOf = (walks) => new Set(walks.map((w) => w.date)).size;
   const entriesText = (n) => `${n} raffle ${n === 1 ? 'entry' : 'entries'}`;
   const toNextEntry = (m) => ((1000 - (m % 1000)) / 1000).toFixed(1);
   /**
@@ -963,7 +964,7 @@
           pos.meters > 0 ? h('span', { class: 'standing-big' }, `#${pos.rank}`, h('small', null, ` of ${pos.total}`)) : h('span', { class: 'standing-big none' }, 'Not ranked yet')),
         h('div', { style: 'display:flex;flex-direction:column;align-items:flex-end' },
           h('span', { class: 'standing-km' }, kmEl, ' km'),
-          h('span', { class: 'muted', style: 'font-size:13px' }, `≈ ${laps} laps · ${pos.walks} ${pos.walks === 1 ? 'session' : 'sessions'}`))),
+          h('span', { class: 'muted', style: 'font-size:13px' }, `≈ ${laps} laps · ${pos.walks} ${pos.walks === 1 ? 'day' : 'days'}`))),
       h('div', { class: 'chase' }, chase),
       pos.meters > 0 && raffleRow(pos.meters, () => openTickets()));
     if (animate && from !== pos.meters) afterScreenIn(() => countUp(kmEl, pos.meters / 1000, { from: from / 1000, duration: from ? 1100 : 1000 }));
@@ -1341,7 +1342,7 @@
       const kmB = h('b', null, '0.0');
       statsSlot.replaceChildren(
         h('div', { class: 'stat' }, kmB, h('span', null, 'km total')),
-        h('div', { class: 'stat' }, h('b', null, d.walks.length), h('span', null, d.walks.length === 1 ? 'session' : 'sessions')),
+        h('div', { class: 'stat' }, h('b', null, daysOf(d.walks)), h('span', null, daysOf(d.walks) === 1 ? 'day' : 'days')),
         h('div', { class: 'stat red' }, h('b', null, d.position.meters > 0 ? `#${d.position.rank}` : '—'), h('span', null, `${phaseNow() === 'ended' ? 'Final · ' : ''}of ${d.position.total}`)));
       afterScreenIn(() => countUp(kmB, d.position.meters / 1000));
 
@@ -1392,7 +1393,7 @@
       const kmB = h('b', null, km1(d.position.meters));
       statsSlot.replaceChildren(
         h('div', { class: 'stat' }, kmB, h('span', null, 'km total')),
-        h('div', { class: 'stat' }, h('b', null, d.walks.length), h('span', null, d.walks.length === 1 ? 'session' : 'sessions')),
+        h('div', { class: 'stat' }, h('b', null, daysOf(d.walks)), h('span', null, daysOf(d.walks) === 1 ? 'day' : 'days')),
         h('div', { class: 'stat red' }, h('b', null, d.position.meters > 0 ? `#${d.position.rank}` : '—'), h('span', null, `${phaseNow() === 'ended' ? 'Final · ' : ''}of ${d.position.total}`)));
       if (animate) { kmB.textContent = '0.0'; afterScreenIn(() => countUp(kmB, d.position.meters / 1000)); }
       raffleSlot.replaceChildren(h('button', { class: 'card raffle-card raffle-btn', type: 'button', 'aria-label': `${entriesText(entriesOf(d.position.meters))}. See your raffle tickets`, onclick: () => openTickets() },
