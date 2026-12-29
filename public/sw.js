@@ -1,5 +1,5 @@
 /* Service worker: caches the app shell for fast starts, and shows push reminders. */
-const VERSION = 'tc-v2';
+const VERSION = 'tc-v3';
 const SHELL = ['/', '/styles.css', '/app.js', '/logo-square.png', '/logo-small.png', '/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
         return res;

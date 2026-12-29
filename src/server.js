@@ -286,6 +286,12 @@ app.delete('/api/admin/walks/:id', wrap(async (req, res) => {
 const pub = path.join(__dirname, '..', 'public');
 app.get(['/demo', '/demo/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(pub, 'demo', 'index.html')); });
 app.get('/sw.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(pub, 'sw.js')); });
+const BUILD = (process.env.RAILWAY_GIT_COMMIT_SHA || String(Date.now())).slice(0, 10);
+const indexHtml = require('fs').readFileSync(path.join(pub, 'index.html'), 'utf8')
+  .replace('href="/styles.css"', `href="/styles.css?v=${BUILD}"`)
+  .replace('src="/app.js"', `src="/app.js?v=${BUILD}"`);
+const sendIndex = (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(indexHtml); };
+app.get(['/', '/index.html'], sendIndex);
 app.use(express.static(pub, {
   setHeaders: (res, file) => {
     if (/\.(html|webmanifest|js|css)$/.test(file)) res.set('Cache-Control', 'no-cache');
@@ -294,7 +300,7 @@ app.use(express.static(pub, {
 }));
 app.get('/health', (req, res) => res.json({ ok: true }));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
-app.get('*', (req, res) => res.sendFile(path.join(pub, 'index.html')));
+app.get('*', sendIndex);
 
 app.use((err, req, res, _next) => {
   console.error(err);
