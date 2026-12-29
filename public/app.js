@@ -88,8 +88,8 @@
     toastTimer = setTimeout(() => $toast.classList.remove('show'), ms);
   }
 
-  /** A small bottom sheet asking to confirm. Resolves true for the main (destructive) choice. */
-  function askSheet({ title, body, yes, no }) {
+  /** A small bottom sheet. Resolves 'main' (big button), 'alt' (text button) or false (tapped outside / Esc). */
+  function askSheet({ title, body, main, alt }) {
     return new Promise((resolve) => {
       const close = (v) => {
         sheet.classList.remove('show');
@@ -98,14 +98,14 @@
         resolve(v);
       };
       const onKey = (e) => { if (e.key === 'Escape') close(false); };
-      const keep = h('button', { class: 'btn btn-ink btn-block', type: 'button', onclick: () => close(false) }, no);
+      const keep = h('button', { class: 'btn btn-ink btn-block', type: 'button', onclick: () => close('main') }, main);
       const sheet = h('div', { class: 'ask', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'askTitle' },
         h('div', { class: 'ask-scrim', onclick: () => close(false) }),
         h('div', { class: 'ask-card' },
           h('h2', { id: 'askTitle', class: 'ask-title' }, title),
           h('p', { class: 'ask-body' }, body),
           keep,
-          h('button', { class: 'btn btn-text btn-block ask-yes', type: 'button', onclick: () => close(true) }, yes)));
+          h('button', { class: 'btn btn-text btn-block ask-yes', type: 'button', onclick: () => close('alt') }, alt)));
       document.body.append(sheet);
       document.addEventListener('keydown', onKey);
       requestAnimationFrame(() => { sheet.classList.add('show'); keep.focus(); });
@@ -246,11 +246,16 @@
   const ROUTES = { signin: renderSignin, reminders: renderReminders, home: renderHome, log: renderLog, saved: renderSaved, me: renderMe, walker: renderWalker };
 
   let pendingDir = null;
-  const confirmLeave = (unsaved) => askSheet({ title: 'Leave without adding?', body: `You haven’t added your ${unsaved} yet.`, yes: 'Discard walk', no: 'Keep logging' });
+  const confirmLeave = (unsaved) => askSheet({ title: 'Leave without adding?', body: `You haven’t added your ${unsaved} yet.`, main: 'Save walk', alt: 'Discard walk' });
+  // What the leave sheet does: save, discard and go on, or (tapped outside) stay.
+  const afterLeave = (choice, onDiscard) => {
+    if (choice === 'main' && state.saveWalk) state.saveWalk();
+    else if (choice === 'alt') { state.leaveGuard = null; onDiscard(); }
+  };
   function go(hash, dir) {
     const unsaved = state.route === 'log' && !/log$/.test(hash) && state.leaveGuard && state.leaveGuard();
     if (unsaved) {
-      confirmLeave(unsaved).then((discard) => { if (discard) { state.leaveGuard = null; go(hash, dir); } });
+      confirmLeave(unsaved).then((c) => afterLeave(c, () => go(hash, dir)));
       return;
     }
     pendingDir = dir || null;
@@ -275,7 +280,7 @@
       const target = location.hash;
       pendingDir = null;
       history.pushState(null, '', '#/log');
-      confirmLeave(unsaved).then((discard) => { if (discard) { state.leaveGuard = null; go(target, 'down'); } });
+      confirmLeave(unsaved).then((c) => afterLeave(c, () => go(target, 'down')));
       return;
     }
     let dir = pendingDir;
@@ -1096,12 +1101,13 @@
     const cta = h('button', { class: 'btn btn-ink btn-block cta', type: 'button' });
     const meters = () => (L.mode === 'laps' ? L.laps * cfg.lapMeters : Math.round(kmVal() * 1000));
     state.leaveGuard = () => (meters() > 0 && canLog() ? (L.mode === 'laps' ? `${L.laps} ${L.laps === 1 ? 'lap' : 'laps'} (${km2(meters())} km)` : `${km1(meters())} km`) : null);
-    state.cleanups.push(() => { state.leaveGuard = null; });
+    state.cleanups.push(() => { state.leaveGuard = null; state.saveWalk = null; });
     function syncCta() {
       const m = meters();
       cta.disabled = m <= 0 || !canLog();
       cta.textContent = m > 0 ? `Add ${L.mode === 'laps' ? km2(m) : km1(m)} km${L.day !== today ? ` · ${fmtDay(L.day, { month: 'short', day: 'numeric' })}` : ''}` : (L.mode === 'laps' ? 'Add your laps' : 'Enter a distance');
     }
+    state.saveWalk = () => { if (!cta.disabled) cta.click(); };
     cta.addEventListener('click', async () => {
       const body = L.mode === 'laps' ? { date: L.day, laps: L.laps } : { date: L.day, km: kmVal() };
       cta.disabled = true;
