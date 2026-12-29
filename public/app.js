@@ -913,7 +913,7 @@
           h('span', { class: 'standing-km' }, kmEl, ' km'),
           h('span', { class: 'muted', style: 'font-size:13px' }, `≈ ${laps} laps · ${pos.walks} ${pos.walks === 1 ? 'walk' : 'walks'}`))),
       h('div', { class: 'chase' }, chase),
-      pos.meters > 0 && raffleRow(pos.meters));
+      pos.meters > 0 && raffleRow(pos.meters, () => openTickets()));
     if (animate && from !== pos.meters) afterScreenIn(() => countUp(kmEl, pos.meters / 1000, { from: from / 1000, duration: from ? 1100 : 1000 }));
     else kmEl.textContent = km1(pos.meters);
     state.shownMeters = pos.meters;
@@ -921,9 +921,14 @@
   }
 
   /** Ticket count with progress to the next entry. */
-  function raffleRow(m) {
+  function raffleRow(m, onOpen) {
     const n = entriesOf(m), over = phaseNow() === 'ended';
-    return h('div', { class: 'raffle-row' },
+    const tap = onOpen ? {
+      role: 'button', tabindex: '0', 'aria-label': `${entriesText(n)}. See your raffle tickets`,
+      onclick: (e) => { e.preventDefault(); e.stopPropagation(); onOpen(); },
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onOpen(); } },
+    } : {};
+    return h('div', { class: `raffle-row${onOpen ? ' tappable' : ''}`, ...tap },
       h('div', { class: 'raffle-top' }, icon(ICONS.ticket, 18, 2.2),
         h('span', { class: 'grow' }, h('b', null, entriesText(n))),
         !over && h('span', { class: 'muted', style: 'font-size:13px' }, `next in ${toNextEntry(m)} km`)),

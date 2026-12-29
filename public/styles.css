@@ -497,3 +497,5 @@ button.entries-chip:active { transform: scale(.95); }
 .raffle-btn { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; position: relative; padding-right: 40px; }
 .raffle-btn::after { content: ''; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -5px; border-right: 2.4px solid var(--muted); border-top: 2.4px solid var(--muted); transform: rotate(45deg); }
 .raffle-btn:active { transform: scale(.99); }
+.raffle-row.tappable { cursor: pointer; border-radius: 10px; transition: background .15s; }
+.raffle-row.tappable:active { background: rgba(18,18,18,.05); }
