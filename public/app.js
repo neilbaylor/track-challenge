@@ -231,7 +231,8 @@
       h('div', { class: 'ask-scrim' }),
       h('div', { class: 'ask-card tickets-card' },
         h('h2', { id: 'tkTitle', class: 'ask-title' }, 'Your raffle tickets'),
-        h('p', { class: 'ask-body' }, `1 ticket for every full km you walk. Drawn for a gift card after ${fmtDay(state.config.endDate, { month: 'short', day: 'numeric' })}.`),
+        h('p', { class: 'ask-body' }, '1 ticket for every full km you walk.',
+          h('span', { class: 'ask-note' }, `Drawn for a gift card after ${fmtDay(state.config.endDate, { month: 'short', day: 'numeric' })}`)),
         raffleRow(total + pendingMeters),
         items.length ? h('ol', { class: `rt-grid${items.length > 12 ? ' many' : ''}` }, items) : h('p', { class: 'raffle-line', style: 'padding:18px 0' }, 'Walk your first full km to earn a ticket.'),
         done));
