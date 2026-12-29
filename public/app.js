@@ -1072,8 +1072,9 @@
   /* ================= LOG A WALK ================= */
   function renderLog() {
     const cfg = state.config;
-    // Always start fresh: laps, 0, today.
-    state.log = { mode: 'laps', laps: 0, km: '', day: null };
+    // Always start fresh (0 laps, today) — unless Undo just brought the last entry back to fix.
+    state.log = { mode: 'laps', laps: 0, km: '', day: null, ...(state.logPrefill || {}) };
+    state.logPrefill = null;
     const L = state.log;
     const today = todayLocal();
     const earliest = cfg.allowEarlyLogging ? addDays(today, -60) : cfg.startDate;
@@ -1299,6 +1300,7 @@
       try {
         await api(`/walks/${r.walk.id}`, { method: 'DELETE' });
         state.lastSave = null; state.board = null; state.me = null;
+        state.logPrefill = { laps: r.walk.laps || 0, day: r.walk.date || null };
         toast('Laps removed.');
         go('#/log', 'back');
       } catch (e) { toast(e.message); undo.disabled = false; }
