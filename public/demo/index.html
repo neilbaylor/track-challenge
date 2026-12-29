@@ -475,6 +475,16 @@ a.lb-row.me:active { background: #FBE2E2; }
 .raffle-bar i { display: block; height: 100%; background: var(--red); border-radius: 2px; }
 .raffle-card { display: flex; flex-direction: column; gap: 10px; }
 .raffle-card .raffle-row { border-top: 0; padding-top: 0; }
+
+/* ---- confirm sheet ---- */
+.ask { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.ask-scrim { position: absolute; inset: 0; background: rgba(18,18,18,.45); opacity: 0; transition: opacity .25s; }
+.ask-card { position: relative; width: 100%; max-width: 480px; background: var(--bg); border-radius: 22px 22px 0 0; padding: 22px 20px calc(14px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 10px; transform: translateY(100%); transition: transform .32s cubic-bezier(.32,.72,0,1); }
+.ask.show .ask-scrim { opacity: 1; }
+.ask.show .ask-card { transform: none; }
+.ask-title { margin: 0; font-family: var(--display); font-size: 28px; font-weight: 800; text-transform: uppercase; line-height: 1.05; }
+.ask-body { margin: 0 0 8px; font-size: 15px; color: var(--soft); line-height: 1.45; }
+.ask-yes { color: var(--red); }
 </style>
 </head>
 <body>
@@ -832,6 +842,30 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     toastTimer = setTimeout(() => $toast.classList.remove('show'), ms);
   }
 
+  /** A small bottom sheet asking to confirm. Resolves true for the main (destructive) choice. */
+  function askSheet({ title, body, yes, no }) {
+    return new Promise((resolve) => {
+      const close = (v) => {
+        sheet.classList.remove('show');
+        setTimeout(() => sheet.remove(), reduceMotion ? 0 : 260);
+        document.removeEventListener('keydown', onKey);
+        resolve(v);
+      };
+      const onKey = (e) => { if (e.key === 'Escape') close(false); };
+      const keep = h('button', { class: 'btn btn-ink btn-block', type: 'button', onclick: () => close(false) }, no);
+      const sheet = h('div', { class: 'ask', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'askTitle' },
+        h('div', { class: 'ask-scrim', onclick: () => close(false) }),
+        h('div', { class: 'ask-card' },
+          h('h2', { id: 'askTitle', class: 'ask-title' }, title),
+          h('p', { class: 'ask-body' }, body),
+          keep,
+          h('button', { class: 'btn btn-text btn-block ask-yes', type: 'button', onclick: () => close(true) }, yes)));
+      document.body.append(sheet);
+      document.addEventListener('keydown', onKey);
+      requestAnimationFrame(() => { sheet.classList.add('show'); keep.focus(); });
+    });
+  }
+
   const km1 = (m) => (m / 1000).toFixed(1);
   const km2 = (m) => (m / 1000).toFixed(2);
   const kmUp = (m) => (Math.ceil(m / 100) / 10).toFixed(1); // gap rounded up so "0.3 km to pass" is always enough
@@ -897,7 +931,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
   const entriesOf = (m) => Math.floor(m / 1000);
   const entriesText = (n) => `${n} raffle ${n === 1 ? 'entry' : 'entries'}`;
   const toNextEntry = (m) => ((1000 - (m % 1000)) / 1000).toFixed(1);
-  /** A red ticket pops out at (x, y), then flies into `target`; `land` runs as it arrives. */
+  /** A red ticket pops out at (x, y) with confetti, then flies into `target`; `land` runs as it arrives. */
   function flyTicket(x, y, target, n, land) {
     if (reduceMotion || !target.isConnected) { land(); return; }
     const t = h('div', { class: 'ticket-fly', 'aria-hidden': 'true' }, icon(ICONS.ticket, 20, 2.2), h('span', null, `+${n}`));
@@ -906,6 +940,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     const r = target.getBoundingClientRect();
     const dx = r.left + r.width / 2 - x, dy = r.top + r.height / 2 - y;
     t.style.left = `${x - w / 2}px`; t.style.top = `${y - ht / 2}px`;
+    confetti(x, y);
     const a = t.animate([
       { transform: 'scale(.3) rotate(-14deg)', opacity: 0 },
       { transform: 'scale(1.15) rotate(4deg)', opacity: 1, offset: .22 },
@@ -967,7 +1002,13 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
   const ROUTES = { signin: renderSignin, reminders: renderReminders, home: renderHome, log: renderLog, saved: renderSaved, me: renderMe, walker: renderWalker };
 
   let pendingDir = null;
+  const confirmLeave = (unsaved) => askSheet({ title: 'Leave without adding?', body: `You haven’t added your ${unsaved} yet.`, yes: 'Discard walk', no: 'Keep logging' });
   function go(hash, dir) {
+    const unsaved = state.route === 'log' && !/log$/.test(hash) && state.leaveGuard && state.leaveGuard();
+    if (unsaved) {
+      confirmLeave(unsaved).then((discard) => { if (discard) { state.leaveGuard = null; go(hash, dir); } });
+      return;
+    }
     pendingDir = dir || null;
     if (location.hash === hash) show();
     else location.hash = hash;
@@ -983,6 +1024,16 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     if (!state.user && name !== 'signin') { history.replaceState(null, '', '#signin'); name = 'signin'; }
     if (state.user && name === 'signin') { history.replaceState(null, '', '#home'); name = 'home'; }
     const prev = state.route;
+    // Leaving Log a walk with laps or a distance entered but not added? Ask first.
+    const unsaved = prev === 'log' && name !== 'log' && state.leaveGuard && state.leaveGuard();
+    if (unsaved) {
+      // Back button / swipe: put Log a walk back in history, then ask.
+      const target = location.hash;
+      pendingDir = null;
+      history.pushState(null, '', '#log');
+      confirmLeave(unsaved).then((discard) => { if (discard) { state.leaveGuard = null; go(target, 'down'); } });
+      return;
+    }
     let dir = pendingDir;
     if (!dir) {
       if (prev == null) dir = 'fade';
@@ -1694,7 +1745,11 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
           const tr = track.getBoundingClientRect();
           flyTicket(tr.left + tr.width / 2, tr.top + tr.height / 2, chip.el, n - prev, () => { chip.num.textContent = shownEntries; bump(chip.el); });
         }, 420);
-      } else { chip.num.textContent = n; bump(chip.el); }
+      } else {
+        chip.num.textContent = n; bump(chip.el);
+        const r = chip.el.getBoundingClientRect();
+        confetti(r.left + r.width / 2, r.top + r.height / 2);
+      }
       return true;
     };
     if (baseMeters == null) api('/me').then((d) => { state.me = d; baseMeters = d.position ? d.position.meters : 0; syncEntries('quiet'); }).catch(() => {});
@@ -1735,14 +1790,6 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       lapSub.textContent = `laps · ${km2(L.laps * cfg.lapMeters)} km`;
       paintTrack(track, L.laps);
       syncEntries(quiet ? 'quiet' : 'fly');
-      if (!quiet && Math.floor(L.laps / 5) > Math.floor(prev / 5)) {
-        // Reached 5, 10, 15…: the track just filled — celebrate from the finish line as the last lane lands.
-        setTimeout(() => {
-          if (!track.isConnected) return;
-          const tr = track.getBoundingClientRect();
-          confetti(tr.left + tr.width * 0.5, tr.top + tr.height * (176 / 200));
-        }, 420);
-      }
       syncCta();
     };
     const lapsPane = h('div', { class: 'pane' },
@@ -1804,6 +1851,8 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     // --- save
     const cta = h('button', { class: 'btn btn-ink btn-block cta', type: 'button' });
     const meters = () => (L.mode === 'laps' ? L.laps * cfg.lapMeters : Math.round(kmVal() * 1000));
+    state.leaveGuard = () => (meters() > 0 && canLog() ? (L.mode === 'laps' ? `${L.laps} ${L.laps === 1 ? 'lap' : 'laps'} (${km2(meters())} km)` : `${km1(meters())} km`) : null);
+    state.cleanups.push(() => { state.leaveGuard = null; });
     function syncCta() {
       const m = meters();
       cta.disabled = m <= 0 || !canLog();
@@ -1818,6 +1867,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
         state.lastSave = { ...res, dayLabel: dayLabel(L.day) };
         state.log = { mode: L.mode, laps: 0, km: '', day: null };
         state.board = null; state.me = null;
+        state.leaveGuard = null;
         go('#saved', 'fwd');
       } catch (e) { toast(e.message); syncCta(); }
     });
@@ -1882,6 +1932,12 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
             h('span', { style: 'font-size:13px' }, `You now have ${total} for the gift card draw`)))
       : h('div', { class: 'raffle-line' }, icon(ICONS.ticket, 18, 2.2),
           h('span', null, total ? `${entriesText(total)} · ${toNextEntry(r.after.meters)} km to the next` : `${toNextEntry(r.after.meters)} km to your first raffle entry`));
+
+    if (gained > 0) afterScreenIn(() => setTimeout(() => {
+      if (!raffle.isConnected) return;
+      const b = raffle.getBoundingClientRect();
+      confetti(b.left + b.width / 2, b.top + b.height / 2);
+    }, 650));
 
     const undo = h('button', { class: 'btn btn-text', type: 'button' }, 'Undo — that wasn’t right');
     undo.addEventListener('click', async () => {

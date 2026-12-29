@@ -465,3 +465,13 @@ a.lb-row.me:active { background: #FBE2E2; }
 .raffle-bar i { display: block; height: 100%; background: var(--red); border-radius: 2px; }
 .raffle-card { display: flex; flex-direction: column; gap: 10px; }
 .raffle-card .raffle-row { border-top: 0; padding-top: 0; }
+
+/* ---- confirm sheet ---- */
+.ask { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.ask-scrim { position: absolute; inset: 0; background: rgba(18,18,18,.45); opacity: 0; transition: opacity .25s; }
+.ask-card { position: relative; width: 100%; max-width: 480px; background: var(--bg); border-radius: 22px 22px 0 0; padding: 22px 20px calc(14px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 10px; transform: translateY(100%); transition: transform .32s cubic-bezier(.32,.72,0,1); }
+.ask.show .ask-scrim { opacity: 1; }
+.ask.show .ask-card { transform: none; }
+.ask-title { margin: 0; font-family: var(--display); font-size: 28px; font-weight: 800; text-transform: uppercase; line-height: 1.05; }
+.ask-body { margin: 0 0 8px; font-size: 15px; color: var(--soft); line-height: 1.45; }
+.ask-yes { color: var(--red); }
