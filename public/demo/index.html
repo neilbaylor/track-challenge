@@ -897,7 +897,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
   const entriesOf = (m) => Math.floor(m / 1000);
   const entriesText = (n) => `${n} raffle ${n === 1 ? 'entry' : 'entries'}`;
   const toNextEntry = (m) => ((1000 - (m % 1000)) / 1000).toFixed(1);
-  /** A red ticket pops out at (x, y) with confetti, then flies into `target`; `land` runs as it arrives. */
+  /** A red ticket pops out at (x, y), then flies into `target`; `land` runs as it arrives. */
   function flyTicket(x, y, target, n, land) {
     if (reduceMotion || !target.isConnected) { land(); return; }
     const t = h('div', { class: 'ticket-fly', 'aria-hidden': 'true' }, icon(ICONS.ticket, 20, 2.2), h('span', null, `+${n}`));
@@ -906,7 +906,6 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     const r = target.getBoundingClientRect();
     const dx = r.left + r.width / 2 - x, dy = r.top + r.height / 2 - y;
     t.style.left = `${x - w / 2}px`; t.style.top = `${y - ht / 2}px`;
-    confetti(x, y);
     const a = t.animate([
       { transform: 'scale(.3) rotate(-14deg)', opacity: 0 },
       { transform: 'scale(1.15) rotate(4deg)', opacity: 1, offset: .22 },
@@ -1734,8 +1733,8 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       bump(lapNum);
       lapSub.textContent = `laps · ${km2(L.laps * cfg.lapMeters)} km`;
       paintTrack(track, L.laps);
-      const earned = syncEntries(quiet ? 'quiet' : 'fly');
-      if (!quiet && !earned && Math.floor(L.laps / 5) > Math.floor(prev / 5)) {
+      syncEntries(quiet ? 'quiet' : 'fly');
+      if (!quiet && Math.floor(L.laps / 5) > Math.floor(prev / 5)) {
         // Reached 5, 10, 15…: the track just filled — celebrate from the finish line as the last lane lands.
         setTimeout(() => {
           if (!track.isConnected) return;
@@ -1882,11 +1881,6 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
             h('span', { style: 'font-size:13px' }, `You now have ${total} for the gift card draw`)))
       : h('div', { class: 'raffle-line' }, icon(ICONS.ticket, 18, 2.2),
           h('span', null, total ? `${entriesText(total)} · ${toNextEntry(r.after.meters)} km to the next` : `${toNextEntry(r.after.meters)} km to your first raffle entry`));
-    if (gained > 0) afterScreenIn(() => setTimeout(() => {
-      if (!raffle.isConnected) return;
-      const b = raffle.getBoundingClientRect();
-      confetti(b.left + b.width / 2, b.top + b.height / 2);
-    }, 650));
 
     const undo = h('button', { class: 'btn btn-text', type: 'button' }, 'Undo — that wasn’t right');
     undo.addEventListener('click', async () => {
