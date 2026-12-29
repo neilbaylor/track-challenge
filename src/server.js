@@ -288,7 +288,7 @@ app.get(['/demo', '/demo/'], (req, res) => { res.set('Cache-Control', 'no-cache'
 app.get('/sw.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(pub, 'sw.js')); });
 app.use(express.static(pub, {
   setHeaders: (res, file) => {
-    if (file.endsWith('.html') || file.endsWith('.webmanifest')) res.set('Cache-Control', 'no-cache');
+    if (/\.(html|webmanifest|js|css)$/.test(file)) res.set('Cache-Control', 'no-cache');
     else res.set('Cache-Control', 'public, max-age=3600');
   },
 }));
