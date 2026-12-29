@@ -922,8 +922,9 @@
   /* ================= LOG A WALK ================= */
   function renderLog() {
     const cfg = state.config;
+    // Always start fresh: laps, 0, today.
+    state.log = { mode: 'laps', laps: 0, km: '', day: null };
     const L = state.log;
-    L.mode = 'laps'; // always open on laps
     const today = todayLocal();
     const earliest = cfg.allowEarlyLogging ? addDays(today, -60) : cfg.startDate;
     const latest = today < cfg.endDate ? today : cfg.endDate;
