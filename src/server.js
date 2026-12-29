@@ -145,14 +145,10 @@ function validateWalk(body) {
   if (date > today) return { error: 'That day hasn’t happened yet.' };
   if (date < earliest || date > latest) return { error: `Walks must be between ${challenge.startDate} and ${challenge.endDate}.` };
 
-  if (body.laps != null) {
-    const laps = Number(body.laps);
-    if (!Number.isInteger(laps) || laps < 1 || laps > 250) return { error: 'Laps should be between 1 and 250.' };
-    return { date, laps, meters: laps * config.lapMeters };
-  }
-  const k = Number(body.km);
-  if (!Number.isFinite(k) || k < 0.05 || k > 50) return { error: 'Distance should be between 0.1 and 50 km.' };
-  return { date, laps: null, meters: Math.round(k * 1000) };
+  // Walks are logged in laps only.
+  const laps = Number(body.laps);
+  if (!Number.isInteger(laps) || laps < 1 || laps > 250) return { error: 'Laps should be between 1 and 250.' };
+  return { date, laps, meters: laps * config.lapMeters };
 }
 
 function canEdit() {

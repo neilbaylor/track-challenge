@@ -1225,8 +1225,7 @@
         pageHeader('Log a walk', `#/${state.logFrom || 'home'}`, canLog() ? chip.el : null, true),
         closed,
         h('div', { class: 'days' }, todayChip, yChip, pickChip),
-        seg,
-        h('div', { class: 'panes' }, lapsPane, kmPane)),
+        h('div', { class: 'panes' }, lapsPane)),
       h('div', { class: 'bar' }, cta));
   }
 
