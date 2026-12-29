@@ -1623,7 +1623,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       hour = hr; timeBtns.forEach((b, i) => b.setAttribute('aria-pressed', String([8, 12, 18][i] === hour))); drawSamples(false);
     } }, hourLabel(hr)));
 
-    const primary = h('button', { class: 'btn btn-red btn-block cta', type: 'button' }, needsInstall ? 'Continue' : 'Turn on reminders');
+    const primary = h('button', { class: 'btn btn-red btn-block cta', type: 'button' }, needsInstall ? 'Continue' : 'Turn On Reminders');
     const finish = async (body) => {
       try { state.user = (await api('/me/settings', { method: 'PATCH', body: { ...body, reminderHour: hour, onboarded: true } })).user; } catch (e) { toast(e.message); }
       go('#home', 'fade');
@@ -1633,7 +1633,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       primary.disabled = true;
       primary.replaceChildren(h('span', { class: 'spinner' }));
       try { await ensurePush(); toast('Reminders are on.'); await finish({ remindersOn: true }); }
-      catch (e) { toast(e.message, 4000); primary.disabled = false; primary.replaceChildren('Turn on reminders'); }
+      catch (e) { toast(e.message, 4000); primary.disabled = false; primary.replaceChildren('Turn On Reminders'); }
     });
 
     return h('div', { class: 'screen' },
@@ -1995,7 +1995,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     function syncCta() {
       const m = meters();
       cta.disabled = m <= 0 || !canLog();
-      cta.textContent = m > 0 ? `Add ${L.laps} ${L.laps === 1 ? 'lap' : 'laps'}${L.day !== today ? ` · ${fmtDay(L.day, { month: 'short', day: 'numeric' })}` : ''}` : (L.mode === 'laps' ? 'Add your laps' : 'Enter a distance');
+      cta.textContent = m > 0 ? `Add ${L.laps} ${L.laps === 1 ? 'Lap' : 'Laps'}${L.day !== today ? ` · ${fmtDay(L.day, { month: 'short', day: 'numeric' })}` : ''}` : (L.mode === 'laps' ? 'Add Your Laps' : 'Enter a distance');
     }
     state.saveWalk = () => { if (!cta.disabled) cta.click(); };
     cta.addEventListener('click', async () => {
