@@ -1162,7 +1162,7 @@
       if (animate) { kmB.textContent = '0.0'; afterScreenIn(() => countUp(kmB, d.position.meters / 1000)); }
     };
     const fillList = (d) => {
-      if (!d.walks.length) { listSlot.replaceChildren(h('li', { class: 'empty' }, 'No walks yet. Your history will show up here.')); return; }
+      if (!d.walks.length) { listSlot.replaceChildren(h('li', { class: 'empty' }, 'No walks yet — they’ll show up here.')); return; }
       listSlot.replaceChildren(...d.walks.map((w, i) => {
         const del = h('button', { class: 'del', type: 'button', 'aria-label': `Delete walk from ${fmtDay(w.date)}` }, icon(ICONS.trash, 18, 2));
         let armed = null;
