@@ -346,7 +346,7 @@
   const ROUTES = { signin: renderSignin, reminders: renderReminders, home: renderHome, log: renderLog, saved: renderSaved, me: renderMe, walker: renderWalker };
 
   let pendingDir = null;
-  const confirmLeave = (unsaved) => askSheet({ title: 'Leave without adding?', body: `You haven’t added your ${unsaved} yet.`, main: 'Save laps', alt: 'Discard laps' });
+  const confirmLeave = (unsaved) => askSheet({ title: 'Leave without adding?', body: `You haven’t added your ${unsaved} yet.`, main: 'Save Laps', alt: 'Discard Laps' });
   // What the leave sheet does: save, discard and go on, or (tapped outside) stay.
   const afterLeave = (choice, onDiscard) => {
     if (choice === 'main' && state.saveWalk) state.saveWalk();
@@ -863,7 +863,7 @@
         h('div', { class: 'grow' }),
         h('div', { style: 'display:flex;flex-direction:column;gap:4px' },
           primary,
-          h('button', { class: 'btn btn-text', type: 'button', onclick: () => finish({ remindersOn: false }) }, 'Not now'))));
+          h('button', { class: 'btn btn-text', type: 'button', onclick: () => finish({ remindersOn: false }) }, 'Not Now'))));
   }
 
   function installHint() {
@@ -1305,7 +1305,7 @@
       confetti(b.left + b.width / 2, b.top + b.height / 2);
     }, 650));
 
-    const undo = h('button', { class: 'btn btn-text', type: 'button' }, 'Undo — that wasn’t right');
+    const undo = h('button', { class: 'btn btn-text', type: 'button' }, 'Undo — That Wasn’t Right');
     undo.addEventListener('click', async () => {
       undo.disabled = true;
       try {
@@ -1462,7 +1462,7 @@
     const sw = h('button', { class: 'switch', role: 'switch', type: 'button', 'aria-checked': String(u.remindersOn), 'aria-label': 'Daily reminder' });
     const swSub = h('small');
     const sel = h('select', { 'aria-label': 'Reminder time' }, Array.from({ length: 16 }, (_, i) => i + 6).map((hr) => h('option', { value: hr, selected: hr === u.reminderHour }, hourLabel(hr))));
-    const testBtn = h('button', { class: 'setting', type: 'button' }, 'Send me a test reminder');
+    const testBtn = h('button', { class: 'setting', type: 'button' }, 'Send Me a Test Reminder');
     const syncSw = () => {
       sw.setAttribute('aria-checked', String(state.user.remindersOn));
       swSub.textContent = state.user.remindersOn ? `Every day at ${hourLabel(state.user.reminderHour)} during the challenge` : 'Off';
@@ -1487,7 +1487,7 @@
         toast(sent ? 'Sent — check your notifications.' : 'No device is set up for reminders yet.');
       } catch (e) { toast(e.message, 4000); }
     });
-    const signOut = h('button', { class: 'setting danger', type: 'button' }, 'Sign out');
+    const signOut = h('button', { class: 'setting danger', type: 'button' }, 'Sign Out');
     signOut.addEventListener('click', async () => {
       try {
         const sub = await currentSubscription();
@@ -1560,7 +1560,7 @@
       $app.replaceChildren(h('div', { class: 'screen' }, h('div', { class: 'body', style: 'justify-content:center;text-align:center' },
         h('h1', { class: 'display', style: 'font-size:40px;margin:0' }, 'Can’t reach the track'),
         h('p', { class: 'muted' }, 'Check your connection and try again.'),
-        h('button', { class: 'btn btn-ink', onclick: () => location.reload() }, 'Try again'))));
+        h('button', { class: 'btn btn-ink', onclick: () => location.reload() }, 'Try Again'))));
       return;
     }
     await intro.ready;
