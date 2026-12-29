@@ -1857,6 +1857,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
   function renderLog() {
     const cfg = state.config;
     // Always start fresh (0 laps, today) — unless Undo just brought the last entry back to fix.
+    const prefilled = !!(state.logPrefill && state.logPrefill.laps);
     state.log = { mode: 'laps', laps: 0, km: '', day: null, ...(state.logPrefill || {}) };
     state.logPrefill = null;
     const L = state.log;
@@ -2018,8 +2019,18 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     lapNum.textContent = L.laps; lapSub.textContent = `laps · ${km2(L.laps * cfg.lapMeters)} km`;
     setKm(L.km || '', true);
     syncDays();
-    // Light the lanes after the screen arrives, so they draw in.
-    if (L.laps > 0) setTimeout(() => setLaps(L.laps), 350);
+    if (prefilled) {
+      // Back from Undo: lanes already lit, no draw-in. Painting before the screen is in the page
+      // means there's no earlier style to transition from, so it appears finished.
+      lapNum.textContent = L.laps;
+      lapSub.textContent = `laps · ${km2(L.laps * cfg.lapMeters)} km`;
+      paintTrack(track, L.laps);
+      syncEntries('quiet');
+      syncCta();
+    } else if (L.laps > 0) {
+      // Light the lanes after the screen arrives, so they draw in.
+      setTimeout(() => setLaps(L.laps), 350);
+    }
 
     return h('div', { class: 'screen' },
       h('div', { class: 'body', style: 'gap:14px' },
