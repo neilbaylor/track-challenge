@@ -186,21 +186,67 @@
     const r = target.getBoundingClientRect();
     const dx = r.left + r.width / 2 - x, dy = r.top + r.height / 2 - y;
     t.style.left = `${x - w / 2}px`; t.style.top = `${y - ht / 2}px`;
-    confetti(x, y);
+    setTimeout(() => confetti(x, y), 110); // burst as the ticket reaches full size
     const a = t.animate([
-      { transform: 'scale(.3) rotate(-14deg)', opacity: 0 },
-      { transform: 'scale(1.15) rotate(4deg)', opacity: 1, offset: .22 },
-      { transform: 'scale(1) rotate(0)', opacity: 1, offset: .5 },
+      { transform: 'scale(.5) rotate(-14deg)', opacity: 0 },
+      { transform: 'scale(1.15) rotate(4deg)', opacity: 1, offset: .1 },
+      { transform: 'scale(1) rotate(0)', opacity: 1, offset: .45 },
       { transform: `translate(${dx}px, ${dy}px) scale(.3) rotate(18deg)`, opacity: .4 },
     ], { duration: 1250, easing: 'cubic-bezier(.3,.7,.3,1)' });
     const done = () => { t.remove(); land(); };
     a.finished.then(done, done);
   }
   /** Ticket icon + count, used on Log a walk. */
-  function entriesChip() {
+  function entriesChip(onOpen) {
     const num = h('b', null, '–');
-    const el = h('span', { class: 'entries-chip', 'aria-label': 'Raffle entries' }, icon(ICONS.ticket, 18, 2.2), num);
+    const el = h('button', { class: 'entries-chip', type: 'button', 'aria-label': 'Raffle entries', onclick: onOpen }, icon(ICONS.ticket, 18, 2.2), num);
     return { el, num };
+  }
+
+  /** Which walk earned each ticket: walk in date order, one ticket each time the running total passes a full km. */
+  function ticketsFrom(walks) {
+    const sorted = [...walks].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+    let total = 0;
+    const tickets = [];
+    for (const w of sorted) {
+      const before = entriesOf(total);
+      total += w.meters;
+      for (let n = before + 1; n <= entriesOf(total); n++) tickets.push({ n, date: w.date });
+    }
+    return { tickets, total };
+  }
+
+  /** Bottom sheet listing your raffle tickets. `pendingMeters` = a walk being logged but not added yet. */
+  async function openTickets(pendingMeters = 0) {
+    let me = state.me;
+    if (!me) { try { me = state.me = await api('/me'); } catch (e) { toast(e.message); return; } }
+    const { tickets, total } = ticketsFrom(me.walks);
+    const pending = entriesOf(total + pendingMeters) - entriesOf(total);
+    const ticket = (n, sub, extra = '') => h('li', { class: `rt${extra}` }, h('span', { class: 'rt-no' }, `#${n}`), h('span', { class: 'rt-sub' }, sub));
+    const items = [];
+    for (let i = pending; i >= 1; i--) items.push(ticket(tickets.length + i, 'With this walk', ' pending'));
+    for (let i = tickets.length - 1; i >= 0; i--) items.push(ticket(tickets[i].n, fmtDay(tickets[i].date, { month: 'short', day: 'numeric' })));
+    const done = h('button', { class: 'btn btn-ink btn-block', type: 'button' }, 'Done');
+    const sheet = h('div', { class: 'ask', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tkTitle' },
+      h('div', { class: 'ask-scrim' }),
+      h('div', { class: 'ask-card tickets-card' },
+        h('h2', { id: 'tkTitle', class: 'ask-title' }, 'Your raffle tickets'),
+        h('p', { class: 'ask-body' }, `1 ticket for every full km you walk. Drawn for a gift card after ${fmtDay(state.config.endDate, { month: 'short', day: 'numeric' })}.`),
+        raffleRow(total + pendingMeters),
+        items.length ? h('ol', { class: 'rt-grid' }, items) : h('p', { class: 'raffle-line', style: 'padding:18px 0' }, 'Walk your first full km to earn a ticket.'),
+        done));
+    const close = () => {
+      sheet.classList.remove('show');
+      setTimeout(() => sheet.remove(), reduceMotion ? 0 : 260);
+      document.removeEventListener('keydown', onKey);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    done.addEventListener('click', close);
+    sheet.firstChild.addEventListener('click', close);
+    document.body.append(sheet);
+    document.addEventListener('keydown', onKey);
+    requestAnimationFrame(() => { sheet.classList.add('show'); done.focus(); });
+    state.cleanups.push(close);
   }
 
   function avatar(person, cls = '') {
@@ -978,7 +1024,7 @@
     const yesterday = addDays(today, -1);
 
     // --- raffle entries: your total so far + this walk
-    const chip = entriesChip();
+    const chip = entriesChip(() => openTickets(meters()));
     let baseMeters = state.me ? state.me.position && state.me.position.meters : state.board && state.board.me ? state.board.me.meters : null;
     let shownEntries = null;
     const syncEntries = (how) => {

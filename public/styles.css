@@ -475,3 +475,16 @@ a.lb-row.me:active { background: #FBE2E2; }
 .ask-title { margin: 0; font-family: var(--display); font-size: 28px; font-weight: 800; text-transform: uppercase; line-height: 1.05; }
 .ask-body { margin: 0 0 8px; font-size: 15px; color: var(--soft); line-height: 1.45; }
 .ask-yes { color: var(--red); }
+
+/* ---- raffle tickets sheet ---- */
+button.entries-chip { font: inherit; cursor: pointer; }
+button.entries-chip:active { transform: scale(.95); }
+.tickets-card { max-height: 86vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.tickets-card .raffle-row { border-top: 0; padding-top: 0; }
+.rt-grid { list-style: none; margin: 6px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rt { position: relative; background: var(--red); color: #fff; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.rt::before, .rt::after { content: ''; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--bg); }
+.rt::before { left: -6px; } .rt::after { right: -6px; }
+.rt-no { font-family: var(--display); font-size: 26px; font-weight: 800; line-height: 1; }
+.rt-sub { font-size: 12px; font-weight: 600; opacity: .9; }
+.rt.pending { background: transparent; color: var(--red); outline: 2px dashed var(--red); outline-offset: -2px; }
