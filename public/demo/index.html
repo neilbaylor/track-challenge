@@ -1549,9 +1549,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     let hour = [8, 12, 18].includes(u.reminderHour) ? u.reminderHour : 18;
     const first = (u.name || '').split(' ')[0];
     const samples = () => [
-      { when: `Daily · ${hourLabel(hour)}`, title: 'You’re #4 with 12.4 km', body: '1.0 km behind Dana K. A walk today could change that.' },
-      { when: `Last day · ${hourLabel(hour)}`, title: 'Last day — final push!', body: 'The challenge ends tonight. Get your final laps in.' },
-      { when: 'Day after', title: 'Final results are in', body: 'See where you finished and who took first.' },
+      { when: `Daily · ${hourLabel(hour)}`, title: 'You’re #4 · 12.4 km', body: '1.0 km to pass Dana. 🎟 12 raffle entries' },
     ];
     const list = h('div', { style: 'display:flex;flex-direction:column;gap:10px' });
     const drawSamples = (animate) => list.replaceChildren(...samples().map((n, i) =>
