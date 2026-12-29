@@ -1203,18 +1203,19 @@
     let label, sub, move;
     const firstWalk = r.before.meters === 0;
     if (firstWalk) {
-      label = 'You’re on the board'; sub = r.after.rank === 1 ? 'And straight into first place!' : 'Welcome to the race.';
+      label = 'You’re on the board'; sub = r.after.rank === 1 ? 'Straight into first!' : 'Welcome to the race.';
       move = h('span', { class: 'rank-to' }, `#${r.after.rank}`);
     } else if (r.after.rank < r.before.rank) {
-      const names = r.passed.length > 2 ? `${r.passed.slice(0, 2).join(', ')} and ${r.passed.length - 2} more` : r.passed.join(' and ');
-      label = 'You moved up'; sub = names ? `You passed ${names}` : 'Up the leaderboard you go.';
+      const firsts = r.passed.map((n) => n.split(' ')[0]);
+      const names = firsts.length > 2 ? `${firsts.slice(0, 2).join(', ')} +${firsts.length - 2}` : firsts.join(' & ');
+      label = 'You moved up'; sub = names ? `You passed ${names}` : 'Up the leaderboard!';
       move = h('div', { class: 'rank-move' },
         h('span', { class: 'rank-from' }, `#${r.before.rank}`),
         h('span', { class: 'arrow' }, icon(ICONS.arrow, 22, 2.6)),
         h('span', { class: 'rank-to' }, `#${r.after.rank}`));
     } else {
       label = `You’re #${r.after.rank}`;
-      sub = r.after.ahead ? `${kmUp(r.after.ahead.gapMeters + 1)} km to pass ${r.after.ahead.name}` : 'Still in first place!';
+      sub = r.after.ahead ? `${kmUp(r.after.ahead.gapMeters + 1)} km to pass ${r.after.ahead.name.split(' ')[0]}` : 'Still in first place!';
       move = h('span', { class: 'rank-to' }, `#${r.after.rank}`);
     }
 
@@ -1261,7 +1262,7 @@
         h('div', { class: 'rank-card' },
           h('div', { style: 'display:flex;flex-direction:column;gap:2px;min-width:0' },
             h('span', { class: 'label', style: 'color:#D6D3D1' }, label),
-            h('span', { style: 'font-size:15px' }, sub)),
+            h('span', { class: 'rank-sub' }, sub)),
           move),
         h('section', { style: 'display:flex;flex-direction:column;gap:8px' },
           h('span', { class: 'label' }, 'Around you'),

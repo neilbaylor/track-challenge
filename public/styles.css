@@ -499,3 +499,4 @@ button.entries-chip:active { transform: scale(.95); }
 .raffle-row.tappable { cursor: pointer; border-radius: 10px; transition: background .15s; }
 .raffle-row.tappable:active { background: rgba(18,18,18,.05); }
 .ask-note { display: block; margin-top: 2px; font-size: 14px; color: #8A847E; }
+.rank-sub { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
