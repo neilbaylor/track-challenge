@@ -32,6 +32,8 @@ const config = {
   // Admin page at /admin (both must be set, otherwise /admin is off)
   adminUser: env.ADMIN_USER || '',
   adminPassword: env.ADMIN_PASSWORD || '',
+  // Comma-separated full names kept off the leaderboard and counts (e.g. the organizer). They still see themselves.
+  hiddenNames: String(env.HIDDEN_USERS || '').split(',').map((n) => n.replace(/\s+/g, ' ').trim().toLowerCase()).filter(Boolean),
 
   // Testing switch — leave off in production
   allowEarlyLogging: bool(env.ALLOW_EARLY_LOGGING),

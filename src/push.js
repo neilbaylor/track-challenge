@@ -70,10 +70,9 @@ async function tick() {
       `SELECT DISTINCT u.id FROM users u JOIN push_subscriptions p ON p.user_id = u.id
         WHERE u.reminders_on AND u.reminder_hour = $1`, [now.hour]);
     if (!due.length) return;
-    const standings = await getStandings();
     for (const { id } of due) {
       if (!(await claim(id, 'daily', today))) continue;
-      const msg = dailyMessage(positionOf(standings, id), today === challenge.endDate);
+      const msg = dailyMessage(positionOf(await getStandings(id), id), today === challenge.endDate);
       await sendToUser(id, { ...msg, url: '/#/home', tag: 'daily' });
     }
   } else if (today === finalDay && now.hour >= config.finalResultsHour) {
@@ -84,7 +83,7 @@ async function tick() {
     const winner = standings[0];
     for (const { id } of due) {
       if (!(await claim(id, 'final', today))) continue;
-      const pos = positionOf(standings, id);
+      const pos = positionOf(await getStandings(id), id);
       const body = pos && pos.meters > 0
         ? `You finished #${pos.rank} of ${pos.total} with ${km(pos.meters)} km.${winner && winner.id !== id ? ` ${winner.name} took first.` : ' You won!'}`
         : `${winner ? winner.name + ' took first.' : ''} Thanks for being part of it!`;

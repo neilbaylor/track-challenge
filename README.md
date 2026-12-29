@@ -42,6 +42,7 @@ Stack: Node 20+, Express, Postgres, plain JS front end (no build step).
 | `LAP_METERS` | `200` | **Confirm the real lap length** of the track |
 | `NODE_ENV` | `production` | |
 | `ADMIN_USER` / `ADMIN_PASSWORD` | your choice | Turns on the admin page at `/admin`. Leave unset to keep it off |
+| `HIDDEN_USERS` | `Neil Taylor` | Full names (comma-separated) kept off the leaderboard and totals. They still see themselves |
 
 Optional: `VENUE_NAME` (default "Variety Village"), `FINAL_RESULTS_HOUR` (default 10, i.e. 10 AM the day after), `CHALLENGE_TZ` (default `America/Toronto`).
 

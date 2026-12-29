@@ -86,7 +86,7 @@ app.post('/api/auth/logout', (req, res) => { auth.clearSession(res); res.json({ 
 
 // ---------- leaderboard ----------
 app.get('/api/leaderboard', wrap(async (req, res) => {
-  const standings = await getStandings();
+  const standings = await getStandings(req.user ? req.user.id : null);
   const totalMeters = standings.reduce((s, r) => s + r.meters, 0);
   res.json({
     phase: challenge.phase(),
@@ -102,7 +102,7 @@ app.get('/api/me', auth.requireUser, wrap(async (req, res) => {
   const { rows: walks } = await q(
     'SELECT id, walk_date AS date, laps, meters, created_at AS "createdAt" FROM walks WHERE user_id = $1 ORDER BY walk_date DESC, id DESC',
     [req.user.id]);
-  const standings = await getStandings();
+  const standings = await getStandings(req.user.id);
   const { rows: subs } = await q('SELECT COUNT(*)::int AS n FROM push_subscriptions WHERE user_id = $1', [req.user.id]);
   res.json({ user: publicUser(req.user), walks, position: positionOf(standings, req.user.id), pushDevices: subs[0].n });
 }));
@@ -123,7 +123,7 @@ app.patch('/api/me/settings', auth.requireUser, wrap(async (req, res) => {
 // ---------- another walker's page ----------
 app.get('/api/walkers/:id', auth.requireUser, wrap(async (req, res) => {
   const id = Number(req.params.id);
-  const standings = await getStandings();
+  const standings = await getStandings(req.user.id);
   const pos = positionOf(standings, id);
   if (!pos) return res.status(404).json({ error: 'Walker not found.' });
   const who = standings.find((s) => s.id === id);
@@ -167,12 +167,12 @@ app.post('/api/walks', auth.requireUser, rateLimit(30, 60e3), wrap(async (req, r
   const v = validateWalk(req.body);
   if (v.error) return res.status(400).json({ error: v.error });
 
-  const before = await getStandings();
+  const before = await getStandings(req.user.id);
   const beforePos = positionOf(before, req.user.id);
   const { rows } = await q(
     'INSERT INTO walks (user_id, walk_date, laps, meters) VALUES ($1, $2, $3, $4) RETURNING id, walk_date AS date, laps, meters',
     [req.user.id, v.date, v.laps, v.meters]);
-  const after = await getStandings();
+  const after = await getStandings(req.user.id);
   const afterPos = positionOf(after, req.user.id);
 
   const passed = before
@@ -203,7 +203,7 @@ app.post('/api/push/unsubscribe', auth.requireUser, wrap(async (req, res) => {
 }));
 
 app.post('/api/push/test', auth.requireUser, rateLimit(5, 60e3), wrap(async (req, res) => {
-  const standings = await getStandings();
+  const standings = await getStandings(req.user.id);
   const msg = push.dailyMessage(positionOf(standings, req.user.id), false);
   const sent = await push.sendToUser(req.user.id, { ...msg, url: '/#/home', tag: 'test' });
   res.json({ sent });
