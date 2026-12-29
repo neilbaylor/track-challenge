@@ -867,7 +867,8 @@
 
   function installHint() {
     return h('div', { class: 'notice' }, icon(ICONS.share, 22, 2),
-      h('span', null, h('strong', { style: 'color:var(--ink)' }, 'On iPhone: '), 'tap the Share button, then “Add to Home Screen”. Open Track Challenge from there to get reminders.'));
+      h('span', null, h('strong', { style: 'color:var(--ink)' }, 'On iPhone: '), 'tap the Share button, then “Add to Home Screen”.',
+        h('span', { style: 'display:block;white-space:nowrap;margin-top:2px' }, 'Open it from there to get reminders.')));
   }
 
   /* ================= HOME ================= */
