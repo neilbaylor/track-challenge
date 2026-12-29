@@ -983,7 +983,7 @@
     } : {};
     return h('div', { class: `raffle-row${onOpen ? ' tappable' : ''}`, ...tap },
       h('div', { class: 'raffle-top' }, icon(ICONS.ticket, 18, 2.2),
-        h('span', { class: 'grow' }, h('b', null, entriesText(n))),
+        h('span', { class: 'grow' }, h('b', null, `${n} Raffle ${n === 1 ? 'Entry' : 'Entries'}`)),
         !over && h('span', { class: 'muted', style: 'font-size:13px' }, `next in ${toNextEntry(m)} km`)),
       !over && h('div', { class: 'raffle-bar' }, h('i', { style: `width:${(m % 1000) / 10}%` })));
   }
