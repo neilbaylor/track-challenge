@@ -882,6 +882,7 @@
   function renderLog() {
     const cfg = state.config;
     const L = state.log;
+    L.mode = 'laps'; // always open on laps
     const today = todayLocal();
     const earliest = cfg.allowEarlyLogging ? addDays(today, -60) : cfg.startDate;
     const latest = today < cfg.endDate ? today : cfg.endDate;

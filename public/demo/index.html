@@ -34,6 +34,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+*, *::before, *::after { touch-action: manipulation; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
@@ -1251,7 +1252,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
         lastPhase = ph;
         label.textContent = ph === 'upcoming' ? 'Challenge starts in' : ph === 'live' ? 'Challenge ends in' : 'Challenge complete';
         pill.replaceChildren(...(ph === 'live' ? [h('span', { class: 'live-dot' }), 'Live'] : [ph === 'upcoming' ? 'Get ready' : 'Final']));
-        dateSub.textContent = (ph === 'upcoming' ? `Starts ${dayFmt(start)} · ${timeFmt(start)}` : ph === 'live' ? `Ends ${dayFmt(end)} · ${timeFmt(end)}` : `Ended ${dayFmt(end)}`) + ` · ${cfg.venue} track`;
+        dateSub.textContent = (ph === 'upcoming' ? `Starts ${dayFmt(start)}` : ph === 'live' ? `Ends ${dayFmt(end)}` : `Ended ${dayFmt(end)}`) + ` · ${cfg.venue}`;
         digits.hidden = ph === 'ended';
         winner.hidden = ph !== 'ended';
         if (ph === 'ended') {
@@ -1608,6 +1609,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
   function renderLog() {
     const cfg = state.config;
     const L = state.log;
+    L.mode = 'laps'; // always open on laps
     const today = todayLocal();
     const earliest = cfg.allowEarlyLogging ? addDays(today, -60) : cfg.startDate;
     const latest = today < cfg.endDate ? today : cfg.endDate;
@@ -1888,7 +1890,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       if (animate) { kmB.textContent = '0.0'; afterScreenIn(() => countUp(kmB, d.position.meters / 1000)); }
     };
     const fillList = (d) => {
-      if (!d.walks.length) { listSlot.replaceChildren(h('li', { class: 'empty' }, 'No walks yet. Your history will show up here.')); return; }
+      if (!d.walks.length) { listSlot.replaceChildren(h('li', { class: 'empty' }, 'No walks yet — they’ll show up here.')); return; }
       listSlot.replaceChildren(...d.walks.map((w, i) => {
         const del = h('button', { class: 'del', type: 'button', 'aria-label': `Delete walk from ${fmtDay(w.date)}` }, icon(ICONS.trash, 18, 2));
         let armed = null;
@@ -2046,5 +2048,6 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
 })();
 
 </script>
+<script>['gesturestart','gesturechange'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
 </body>
 </html>
