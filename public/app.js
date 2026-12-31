@@ -947,7 +947,9 @@
       return h('section', { class: 'card standing', 'aria-label': 'Your status' },
         h('span', { class: 'label' }, 'You’re in'),
         h('span', { class: 'standing-big none' }, 'Ready to go'),
-        h('div', { class: 'chase' }, h('span', { style: 'white-space:pre-line' }, `Laps count from ${fmtDay(state.config.startDate)}.\nThe leaderboard starts then.`)));
+        h('div', { class: 'chase plain' }, h('span', null,
+          h('b', { class: 'chase-lead' }, `Starts ${fmtDay(state.config.startDate)}.`), h('br'),
+          'Laps and the leaderboard start then.')));
     }
     const from = state.shownMeters != null ? state.shownMeters : 0;
     const kmEl = h('span', null, km1(animate ? from : pos.meters));

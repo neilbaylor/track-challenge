@@ -503,3 +503,5 @@ button.entries-chip:active { transform: scale(.95); }
 .ask-card { touch-action: none; }
 .tickets-card > .rt-grid { touch-action: pan-y; }
 .ask-grab { align-self: center; width: 38px; height: 5px; border-radius: 3px; background: #D6D0C6; margin: -10px 0 4px; flex: none; }
+.chase.plain::before { content: none; }
+.chase-lead { color: var(--red); font-weight: 700; }

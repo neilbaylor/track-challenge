@@ -513,6 +513,8 @@ button.entries-chip:active { transform: scale(.95); }
 .ask-card { touch-action: none; }
 .tickets-card > .rt-grid { touch-action: pan-y; }
 .ask-grab { align-self: center; width: 38px; height: 5px; border-radius: 3px; background: #D6D0C6; margin: -10px 0 4px; flex: none; }
+.chase.plain::before { content: none; }
+.chase-lead { color: var(--red); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -1731,7 +1733,9 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       return h('section', { class: 'card standing', 'aria-label': 'Your status' },
         h('span', { class: 'label' }, 'You’re in'),
         h('span', { class: 'standing-big none' }, 'Ready to go'),
-        h('div', { class: 'chase' }, h('span', { style: 'white-space:pre-line' }, `Laps count from ${fmtDay(state.config.startDate)}.\nThe leaderboard starts then.`)));
+        h('div', { class: 'chase plain' }, h('span', null,
+          h('b', { class: 'chase-lead' }, `Starts ${fmtDay(state.config.startDate)}.`), h('br'),
+          'Laps and the leaderboard start then.')));
     }
     const from = state.shownMeters != null ? state.shownMeters : 0;
     const kmEl = h('span', null, km1(animate ? from : pos.meters));
