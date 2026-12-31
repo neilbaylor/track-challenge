@@ -1,6 +1,6 @@
 # Track Challenge · Variety Village
 
-A small mobile web app for the January walking/running challenge at the Variety Village track.
+A small mobile web app for the walking/running challenge (Jan 8 – Feb 8) at the Variety Village track.
 
 - **Sign in by name** — people type their name; the same name is the same account, and the browser stays signed in for a year. (Google sign-in can be switched on later.) Only first name + last initial appear on the leaderboard ("Priya S.").
 - **Log a walk** by **laps** (each lap lights a lane on the track) or by **distance** (km), for today, yesterday, or any day of the challenge.
@@ -37,8 +37,8 @@ Stack: Node 20+, Express, Postgres, plain JS front end (no build step).
 | `SESSION_SECRET` | a long random string | Required. Signs the login cookie |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | from `npm run vapid` | Needed for reminders |
 | `VAPID_SUBJECT` | `mailto:you@example.com` | Contact for push services |
-| `CHALLENGE_START_AT` | `2027-01-04T00:00` | Toronto local time |
-| `CHALLENGE_END_AT` | `2027-01-31T23:59` | Toronto local time |
+| `CHALLENGE_START_AT` | `2027-01-08T00:00` | Toronto local time |
+| `CHALLENGE_END_AT` | `2027-02-08T23:59` | Toronto local time |
 | `LAP_METERS` | `200` | **Confirm the real lap length** of the track |
 | `NODE_ENV` | `production` | |
 | `ADMIN_USER` / `ADMIN_PASSWORD` | your choice | Turns on the admin page at `/admin`. Leave unset to keep it off |

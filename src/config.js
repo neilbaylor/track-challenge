@@ -21,8 +21,8 @@ const config = {
 
   // The competition, in Toronto local time
   timeZone: env.CHALLENGE_TZ || 'America/Toronto',
-  startAt: env.CHALLENGE_START_AT || '2027-01-04T00:00',
-  endAt: env.CHALLENGE_END_AT || '2027-01-31T23:59',
+  startAt: env.CHALLENGE_START_AT || '2027-01-08T00:00',
+  endAt: env.CHALLENGE_END_AT || '2027-02-08T23:59',
   lapMeters: Number(env.LAP_METERS || 200),
   venueName: env.VENUE_NAME || 'Variety Village',
 
