@@ -931,16 +931,16 @@
       state.shownMeters = 0;
       const others = board ? board.walkers : 0;
       const nudge = others > 0
-        ? `${others} ${others === 1 ? 'person has' : 'people have'} already logged ${km1(board.totalMeters)} km. One lap gets you on the board.`
-        : 'Nobody’s on the board yet — your first lap puts you in first place.';
-      // The whole card opens Log a walk; the bottom bar's button stays the one main action.
+        ? `${others} ${others === 1 ? 'person has' : 'people have'} logged ${km1(board.totalMeters)} km.`
+        : 'Nobody’s on the board yet. Your first lap puts you in first.';
+      // The whole card opens Log Laps; the red row just says so.
       return h('a', { href: '#/log', class: 'card first-walk standing-link', 'aria-label': `Your first lap awaits. ${nudge} Log your first laps`, onclick: (e) => { e.preventDefault(); openLog(); } },
         h('div', { class: 'first-walk-art', 'aria-hidden': 'true' }, trackSvg({ peek: true })),
         h('div', { class: 'first-walk-body' },
           h('span', { class: 'label' }, 'Your standing'),
           h('h2', { class: 'first-walk-title' }, 'Your first lap awaits'),
-          h('p', { class: 'first-walk-text' }, nudge)),
-        h('span', { class: 'standing-chev first-walk-chev', 'aria-hidden': 'true' }, icon(ICONS.chev, 18, 2.4)));
+          h('p', { class: 'first-walk-text' }, nudge),
+          h('span', { class: 'first-walk-cta', 'aria-hidden': 'true' }, 'Log your first laps', icon(ICONS.arrow, 18, 2.4))));
     }
     if (phaseNow() === 'upcoming') {
       state.shownMeters = 0;
