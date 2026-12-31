@@ -1,7 +1,7 @@
 {
   "name": "Track Challenge · Variety Village",
   "short_name": "Track Challenge",
-  "description": "Walk or run the Variety Village track from Jan 8 to Feb 8 and climb the leaderboard.",
+  "description": "A friendly track challenge for Variety Village fitness staff, Jan 8 – Feb 8.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
