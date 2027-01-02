@@ -510,3 +510,5 @@ button.entries-chip:active { transform: scale(.95); }
 .ask.no-scrim .ask-scrim { background: transparent; }
 .ask.no-scrim .ask-card { box-shadow: 0 -10px 34px rgba(18,18,18,.16), 0 -1px 0 rgba(18,18,18,.06); }
 .ask.no-scrim .ask-card { background: #FFFFFF; --bg: #FFFFFF; }
+.avatar.emoji { font-size: 19px; font-weight: 400; line-height: 1; }
+.avatar.lg.emoji { font-size: 23px; }

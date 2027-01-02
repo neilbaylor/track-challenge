@@ -520,6 +520,8 @@ button.entries-chip:active { transform: scale(.95); }
 .ask.no-scrim .ask-scrim { background: transparent; }
 .ask.no-scrim .ask-card { box-shadow: 0 -10px 34px rgba(18,18,18,.16), 0 -1px 0 rgba(18,18,18,.06); }
 .ask.no-scrim .ask-card { background: #FFFFFF; --bg: #FFFFFF; }
+.avatar.emoji { font-size: 19px; font-weight: 400; line-height: 1; }
+.avatar.lg.emoji { font-size: 23px; }
 </style>
 </head>
 <body>
@@ -623,7 +625,16 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
       const key = clean.toLowerCase();
       const full = key.replace(/(^|[\s'-])(\p{L})/gu, (m, s, ch) => s + ch.toUpperCase());
       const [f, ...r] = full.split(' ');
-      const name = r.length ? `${f} ${r.join(' ')[0].toUpperCase()}.` : f;
+      const seg = (x) => (Intl.Segmenter ? Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(x), (g) => g.segment) : Array.from(x));
+      const letter = (w) => { const m = w.match(/\p{L}/u); return m ? m[0].toLocaleUpperCase() : ''; };
+      const parts = [f]; let did = false;
+      for (const w of r) {
+        if (!letter(w)) { parts.push(w); continue; }
+        const emo = seg(w).filter((g) => /\p{Extended_Pictographic}/u.test(g)).join('');
+        if (!did) { parts.push(`${letter(w)}.`); did = true; }
+        if (emo) parts.push(emo);
+      }
+      const name = parts.join(' ');
       const existing = D.known && D.known[key];
       db.me = existing || { id: 99, name, fullName: full, remindersOn: true, reminderHour: 18, onboarded: false };
       (D.known = D.known || {})[key] = db.me;
@@ -1093,8 +1104,17 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     state.cleanups.push(close);
   }
 
+  /** First emoji in a name, kept whole (flags, skin tones, 👨‍👩‍👧 …), or ''. */
+  const firstEmoji = (name) => {
+    const s = String(name || '');
+    if (!/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(s)) return '';
+    const parts = window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s), (x) => x.segment) : Array.from(s);
+    return parts.find((g) => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g)) || '';
+  };
+
   function avatar(person, cls = '') {
-    const el = h('span', { class: `avatar ${cls}`, 'aria-hidden': 'true' }, initials(person.name));
+    const emoji = firstEmoji(person.name);
+    const el = h('span', { class: `avatar ${cls}${emoji ? ' emoji' : ''}`, 'aria-hidden': 'true' }, emoji || initials(person.name));
     if (person.picture) {
       const img = h('img', { src: person.picture, alt: '', referrerPolicy: 'no-referrer', loading: 'lazy' });
       img.addEventListener('load', () => { el.textContent = ''; el.append(img); });
