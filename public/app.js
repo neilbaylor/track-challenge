@@ -304,19 +304,8 @@
     state.cleanups.push(close);
   }
 
-  /** First emoji in a name, kept whole (flags, skin tones, 👨‍👩‍👧 …), or ''. */
-  const firstEmoji = (name) => {
-    const s = String(name || '');
-    if (!/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(s)) return '';
-    const parts = window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s), (x) => x.segment) : Array.from(s);
-    return parts.find((g) => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g)) || '';
-  };
-
   function avatar(person, cls = '') {
-    const emoji = firstEmoji(person.name);
-    // With an emoji: first initial + the emoji ("R🏃"); otherwise the usual two initials.
-    const el = h('span', { class: `avatar ${cls}${emoji ? ' emoji' : ''}`, 'aria-hidden': 'true' },
-      emoji ? [initials(person.name).replace('?', '').slice(0, 1), h('span', { class: 'avatar-emoji' }, emoji)] : initials(person.name));
+    const el = h('span', { class: `avatar ${cls}`, 'aria-hidden': 'true' }, initials(person.name));
     if (person.picture) {
       const img = h('img', { src: person.picture, alt: '', referrerPolicy: 'no-referrer', loading: 'lazy' });
       img.addEventListener('load', () => { el.textContent = ''; el.append(img); });
