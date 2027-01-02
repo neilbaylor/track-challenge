@@ -506,3 +506,7 @@ button.entries-chip:active { transform: scale(.95); }
 .chase.plain::before { content: none; }
 .chase-lead { color: var(--red); font-weight: 700; }
 .first-walk-cta { display: flex; align-items: center; justify-content: space-between; margin-top: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line2); font-size: 15px; font-weight: 700; color: var(--red); }
+/* Raffle tickets sheet: no dimming; the invisible layer still catches taps outside to close. */
+.ask.no-scrim .ask-scrim { background: transparent; }
+.ask.no-scrim .ask-card { box-shadow: 0 -10px 34px rgba(18,18,18,.16), 0 -1px 0 rgba(18,18,18,.06); }
+.ask.no-scrim .ask-card { background: #FFFFFF; --bg: #FFFFFF; }

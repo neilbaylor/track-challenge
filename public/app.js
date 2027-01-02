@@ -280,7 +280,7 @@
     for (let i = pending; i >= 1; i--) items.push(ticket(tickets.length + i, 'With these laps', ' pending'));
     for (let i = tickets.length - 1; i >= 0; i--) items.push(ticket(tickets[i].n, fmtDay(tickets[i].date, { month: 'short', day: 'numeric' })));
     const done = h('button', { class: 'btn btn-ink btn-block', type: 'button' }, 'Done');
-    const sheet = h('div', { class: 'ask', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tkTitle' },
+    const sheet = h('div', { class: 'ask no-scrim', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tkTitle' },
       h('div', { class: 'ask-scrim' }),
       h('div', { class: 'ask-card tickets-card' },
         h('h2', { id: 'tkTitle', class: 'ask-title' }, 'Your Raffle Tickets'),

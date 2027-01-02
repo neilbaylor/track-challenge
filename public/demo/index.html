@@ -516,6 +516,10 @@ button.entries-chip:active { transform: scale(.95); }
 .chase.plain::before { content: none; }
 .chase-lead { color: var(--red); font-weight: 700; }
 .first-walk-cta { display: flex; align-items: center; justify-content: space-between; margin-top: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line2); font-size: 15px; font-weight: 700; color: var(--red); }
+/* Raffle tickets sheet: no dimming; the invisible layer still catches taps outside to close. */
+.ask.no-scrim .ask-scrim { background: transparent; }
+.ask.no-scrim .ask-card { box-shadow: 0 -10px 34px rgba(18,18,18,.16), 0 -1px 0 rgba(18,18,18,.06); }
+.ask.no-scrim .ask-card { background: #FFFFFF; --bg: #FFFFFF; }
 </style>
 </head>
 <body>
@@ -937,7 +941,8 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
   const km1 = (m) => (m / 1000).toFixed(1);
   const km2 = (m) => (m / 1000).toFixed(2);
   const kmUp = (m) => (Math.ceil(m / 100) / 10).toFixed(1); // gap rounded up so "0.3 km to pass" is always enough
-  const initials = (name) => (name || '?').replace(/\./g, '').split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+  // Letters only, and whole characters (so emoji in a name never shows up as a broken box).
+  const initials = (name) => (String(name || '').replace(/\./g, '').split(/\s+/).map((p) => (p.match(/[\p{L}\p{N}]/u) || [''])[0]).join('').slice(0, 2).toLocaleUpperCase() || '?');
 
   function todayLocal() {
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
@@ -1064,7 +1069,7 @@ window.__INTRO = "<div id=\"intro\" class=\"intro\" aria-hidden=\"true\">\n  <di
     for (let i = pending; i >= 1; i--) items.push(ticket(tickets.length + i, 'With these laps', ' pending'));
     for (let i = tickets.length - 1; i >= 0; i--) items.push(ticket(tickets[i].n, fmtDay(tickets[i].date, { month: 'short', day: 'numeric' })));
     const done = h('button', { class: 'btn btn-ink btn-block', type: 'button' }, 'Done');
-    const sheet = h('div', { class: 'ask', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tkTitle' },
+    const sheet = h('div', { class: 'ask no-scrim', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tkTitle' },
       h('div', { class: 'ask-scrim' }),
       h('div', { class: 'ask-card tickets-card' },
         h('h2', { id: 'tkTitle', class: 'ask-title' }, 'Your Raffle Tickets'),
