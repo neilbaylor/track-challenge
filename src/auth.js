@@ -59,14 +59,31 @@ function requireUser(req, res, next) {
 /** First real letter of a string (skips emoji and symbols; safe for characters outside the BMP). */
 const firstLetter = (s) => { const m = String(s || '').match(/\p{L}/u); return m ? m[0].toLocaleUpperCase() : ''; };
 
+const PICTO = /\p{Extended_Pictographic}/u;
+const graphemes = (s) => (typeof Intl !== 'undefined' && Intl.Segmenter
+  ? Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s), (x) => x.segment)
+  : Array.from(s));
+
+/**
+ * Leaderboard name: first name + last initial, keeping any emoji people add.
+ * "Neil Moore" → "Neil M." · "Rolly 🏃" → "Rolly 🏃" · "Rolly 🏃 Smith" → "Rolly 🏃 S." · "Ana de la Cruz" → "Ana D."
+ */
 function shortName(given, family, full, email) {
   const first = (given || (full || '').split(' ')[0] || (email || 'Walker').split('@')[0]).trim();
   const last = (family || (full || '').split(' ').slice(1).join(' ')).trim();
-  // Use the first letter of the last name — "Rolly 🏃 Smith" → "Rolly S.", "Rolly 🏃" → "Rolly".
-  const words = last.split(' ').filter(Boolean);
-  const word = words.find((w) => firstLetter(w)) || '';
-  const init = firstLetter(word);
-  return Array.from(init ? `${first} ${init}.` : first).slice(0, 40).join('');
+  const parts = [first];
+  let initialDone = false;
+  for (const word of last.split(' ').filter(Boolean)) {
+    if (!firstLetter(word)) { parts.push(word); continue; }            // emoji-only word: keep it whole
+    const emoji = graphemes(word).filter((g) => PICTO.test(g)).join(''); // emoji stuck to a word, e.g. "Smith🏃"
+    if (!initialDone) { parts.push(`${firstLetter(word)}.`); initialDone = true; }
+    if (emoji) parts.push(emoji);
+  }
+  // Trim to 40 whole characters (never cut an emoji in half).
+  const out = [];
+  let len = 0;
+  for (const g of graphemes(parts.join(' '))) { if (len + g.length > 40) break; out.push(g); len += g.length; }
+  return out.join('');
 }
 
 /**
