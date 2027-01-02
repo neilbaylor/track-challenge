@@ -314,7 +314,9 @@
 
   function avatar(person, cls = '') {
     const emoji = firstEmoji(person.name);
-    const el = h('span', { class: `avatar ${cls}${emoji ? ' emoji' : ''}`, 'aria-hidden': 'true' }, emoji || initials(person.name));
+    // With an emoji: first initial + the emoji ("R🏃"); otherwise the usual two initials.
+    const el = h('span', { class: `avatar ${cls}${emoji ? ' emoji' : ''}`, 'aria-hidden': 'true' },
+      emoji ? [initials(person.name).replace('?', '').slice(0, 1), h('span', { class: 'avatar-emoji' }, emoji)] : initials(person.name));
     if (person.picture) {
       const img = h('img', { src: person.picture, alt: '', referrerPolicy: 'no-referrer', loading: 'lazy' });
       img.addEventListener('load', () => { el.textContent = ''; el.append(img); });
