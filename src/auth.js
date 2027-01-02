@@ -56,10 +56,17 @@ function requireUser(req, res, next) {
 }
 
 /** "Priya Sharma" → "Priya S." — keeps the leaderboard friendly but not too personal. */
+/** First real letter of a string (skips emoji and symbols; safe for characters outside the BMP). */
+const firstLetter = (s) => { const m = String(s || '').match(/\p{L}/u); return m ? m[0].toLocaleUpperCase() : ''; };
+
 function shortName(given, family, full, email) {
   const first = (given || (full || '').split(' ')[0] || (email || 'Walker').split('@')[0]).trim();
   const last = (family || (full || '').split(' ').slice(1).join(' ')).trim();
-  return (last ? `${first} ${last[0].toUpperCase()}.` : first).slice(0, 40);
+  // Use the first letter of the last name — "Rolly 🏃 Smith" → "Rolly S.", "Rolly 🏃" → "Rolly".
+  const words = last.split(' ').filter(Boolean);
+  const word = words.find((w) => firstLetter(w)) || '';
+  const init = firstLetter(word);
+  return Array.from(init ? `${first} ${init}.` : first).slice(0, 40).join('');
 }
 
 /**

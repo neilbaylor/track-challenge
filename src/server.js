@@ -303,7 +303,21 @@ app.use((err, req, res, _next) => {
   res.status(500).json({ error: 'Something went wrong. Please try again.' });
 });
 
+/** One-time tidy: rebuild short names from full names (fixes ones broken by emoji in a last name). */
+async function fixDisplayNames() {
+  const { rows } = await q("SELECT id, full_name, display_name FROM users WHERE full_name IS NOT NULL");
+  for (const u of rows) {
+    const [given, ...rest] = u.full_name.split(' ');
+    const next = auth.shortName(given, rest.join(' '), u.full_name);
+    if (next && next !== u.display_name) {
+      await q('UPDATE users SET display_name = $1 WHERE id = $2', [next, u.id]);
+      console.log(`[names] ${JSON.stringify(u.display_name)} → ${JSON.stringify(next)}`);
+    }
+  }
+}
+
 migrate()
+  .then(() => fixDisplayNames().catch((e) => console.error('[names] tidy failed', e)))
   .then(() => {
     app.listen(config.port, () => console.log(`Track Challenge running on :${config.port}`));
     push.startScheduler();

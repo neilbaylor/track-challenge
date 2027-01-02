@@ -152,7 +152,8 @@
   const km1 = (m) => (m / 1000).toFixed(1);
   const km2 = (m) => (m / 1000).toFixed(2);
   const kmUp = (m) => (Math.ceil(m / 100) / 10).toFixed(1); // gap rounded up so "0.3 km to pass" is always enough
-  const initials = (name) => (name || '?').replace(/\./g, '').split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+  // Letters only, and whole characters (so emoji in a name never shows up as a broken box).
+  const initials = (name) => (String(name || '').replace(/\./g, '').split(/\s+/).map((p) => (p.match(/[\p{L}\p{N}]/u) || [''])[0]).join('').slice(0, 2).toLocaleUpperCase() || '?');
 
   function todayLocal() {
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
